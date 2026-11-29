@@ -42,6 +42,28 @@ export function isMongoConnected(): boolean {
   return mongoose.connection.readyState === 1;
 }
 
+const MONGO_ENV_KEYS = [
+  'MONGODB_URI',
+  'MONGO_URI',
+  'MONGODB_URL',
+  'MONGO_URL',
+  'DATABASE_URL',
+] as const;
+
+export function getMongoUriFromEnv(): string {
+  for (const key of MONGO_ENV_KEYS) {
+    const raw = process.env[key];
+    if (typeof raw !== 'string') continue;
+    const cleaned = raw.trim().replace(/^(['"])(.*)\1$/, '$2').trim();
+    if (!cleaned) continue;
+    if (key === 'DATABASE_URL' && !/^mongodb(\+srv)?:\/\//i.test(cleaned)) {
+      continue;
+    }
+    return cleaned;
+  }
+  return '';
+}
+
 /**
  * Connects to MongoDB Atlas with serverless connection caching across invocations.
  * - Never seeds on startup or on request (seeding runs ONLY via `npm run seed`).
@@ -49,7 +71,7 @@ export function isMongoConnected(): boolean {
  * - Local in-memory store is allowed ONLY when NODE_ENV !== 'production' and MONGODB_URI is empty.
  */
 export async function connectDB(): Promise<void> {
-  const uri = (process.env.MONGODB_URI || '').trim();
+  const uri = getMongoUriFromEnv();
   const isProd = process.env.NODE_ENV === 'production';
 
   if (!uri) {

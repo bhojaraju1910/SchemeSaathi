@@ -1,12 +1,12 @@
 import dotenv from 'dotenv';
 import mongoose from 'mongoose';
-import { connectDB } from '../src/config/db.ts';
+import { connectDB, getMongoUriFromEnv } from '../src/config/db.ts';
 import { upsertSeedData } from '../src/models/index.ts';
 
 dotenv.config();
 
 async function runSeed() {
-  if (!process.env.MONGODB_URI || !process.env.MONGODB_URI.trim()) {
+  if (!getMongoUriFromEnv()) {
     console.error('[SchemeSaathi Seed Error] MONGODB_URI must be set before running npm run seed.');
     process.exit(1);
   }
