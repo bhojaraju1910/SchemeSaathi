@@ -152,7 +152,7 @@ export function computeNextBestStep(input: NextBestStepInput): NextBestStepGuida
   if (input.potentialMatchesCount === 0) {
     return {
       id: 'browse_directory',
-      title: 'Explore the full Central & Karnataka directory',
+      title: 'Explore the full Central & State directory',
       description:
         'No rules lined up automatically with your current profile. Browse all categories or update your household details.',
       ctaLabel: 'Browse directory',

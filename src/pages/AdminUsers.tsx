@@ -11,7 +11,7 @@ interface AdminUserRow {
   name: string;
   email: string;
   role: 'user' | 'admin';
-  preferredLanguage: 'en' | 'kn' | 'hi';
+  preferredLanguage: 'en' | 'kn' | 'hi' | 'te';
   createdAt: string;
 }
 
@@ -19,6 +19,7 @@ const LANGUAGE_LABELS: Record<string, string> = {
   en: 'English',
   kn: 'Kannada (ಕನ್ನಡ)',
   hi: 'Hindi (हिन्दी)',
+  te: 'Telugu (తెలుగు)',
 };
 
 export const AdminUsers: React.FC = () => {

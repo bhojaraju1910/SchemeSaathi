@@ -248,3 +248,18 @@ export const CalendarIcon: React.FC<IconProps> = ({ size = 16, className = '' })
     <path d="M4 10h16" />
   </svg>
 );
+
+export const SparklesIcon: React.FC<IconProps> = ({ size = 18, className = '' }) => (
+  <svg {...baseProps(size, className)}>
+    <path d="M12 3l1.7 4.8L18.5 9.5l-4.8 1.7L12 16l-1.7-4.8L5.5 9.5l4.8-1.7L12 3z" />
+    <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z" />
+  </svg>
+);
+
+export const SendIcon: React.FC<IconProps> = ({ size = 17, className = '' }) => (
+  <svg {...baseProps(size, className)}>
+    <path d="M21 3L10 14" />
+    <path d="M21 3l-6.5 18-3.8-7.7L3 9.5 21 3z" />
+  </svg>
+);
+

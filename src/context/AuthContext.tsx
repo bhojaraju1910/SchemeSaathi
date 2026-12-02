@@ -2,8 +2,12 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import api from '../api/axios';
 import i18n from '../i18n';
 import {
+  getMirrorUserById,
+  getUserIdFromMirrorToken,
   isApiUnavailableError,
+  isDemoAccountEmail,
   isMirrorToken,
+  mirrorLogin,
   saveMirrorProfile,
   syncMirrorUser,
 } from '../services/authMirrorService';
@@ -13,7 +17,7 @@ export interface User {
   name: string;
   email: string;
   role: 'user' | 'admin';
-  preferredLanguage: 'en' | 'kn' | 'hi';
+  preferredLanguage: 'en' | 'kn' | 'hi' | 'te';
 }
 
 interface AuthContextType {
@@ -23,7 +27,7 @@ interface AuthContextType {
   login: (email: string, password: string) => Promise<void>;
   register: (name: string, email: string, password: string, preferredLanguage?: string) => Promise<void>;
   logout: () => void;
-  setLanguage: (lang: 'en' | 'kn' | 'hi') => Promise<void>;
+  setLanguage: (lang: 'en' | 'kn' | 'hi' | 'te') => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -52,7 +56,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(newUser);
     localStorage.setItem('schemesaathi_token', newToken);
     localStorage.setItem('schemesaathi_user', JSON.stringify(newUser));
-    if (newUser.preferredLanguage && ['en', 'kn', 'hi'].includes(newUser.preferredLanguage)) {
+    if (newUser.preferredLanguage && ['en', 'kn', 'hi', 'te'].includes(newUser.preferredLanguage)) {
       i18n.changeLanguage(newUser.preferredLanguage);
       localStorage.setItem('schemesaathi_lang', newUser.preferredLanguage);
     }
@@ -66,7 +70,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       if (isMirrorToken(token)) {
-        logout();
+        const mirrorId = getUserIdFromMirrorToken(token);
+        const mirrorUser = getMirrorUserById(mirrorId);
+        if (mirrorUser) {
+          setUser(mirrorUser);
+          localStorage.setItem('schemesaathi_user', JSON.stringify(mirrorUser));
+        } else {
+          try {
+            const savedRaw = localStorage.getItem('schemesaathi_user');
+            const savedUser: User | null = savedRaw ? JSON.parse(savedRaw) : null;
+            if (savedUser?.id) {
+              setUser(savedUser);
+            } else {
+              logout();
+            }
+          } catch {
+            logout();
+          }
+        }
         setLoading(false);
         return;
       }
@@ -77,14 +98,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           setUser(res.data);
           syncMirrorUser(res.data);
           localStorage.setItem('schemesaathi_user', JSON.stringify(res.data));
-          if (res.data.preferredLanguage && ['en', 'kn', 'hi'].includes(res.data.preferredLanguage)) {
+          if (res.data.preferredLanguage && ['en', 'kn', 'hi', 'te'].includes(res.data.preferredLanguage)) {
             i18n.changeLanguage(res.data.preferredLanguage);
             localStorage.setItem('schemesaathi_lang', res.data.preferredLanguage);
           }
         }
       } catch (err: any) {
-        const savedRaw = localStorage.getItem('schemesaathi_user');
-        const savedUser: User | null = savedRaw ? JSON.parse(savedRaw) : null;
+        let savedUser: User | null = null;
+        try {
+          const savedRaw = localStorage.getItem('schemesaathi_user');
+          savedUser = savedRaw ? JSON.parse(savedRaw) : null;
+        } catch {
+          savedUser = null;
+        }
 
         if (isApiUnavailableError(err) && savedUser) {
           setUser(savedUser);
@@ -119,8 +145,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const login = async (email: string, password: string) => {
+    const cleanEmail = email.trim();
     try {
-      const res = await api.post('/auth/login', { email, password });
+      const res = await api.post('/auth/login', { email: cleanEmail, password });
       const { token: newToken, user: newUser } = res.data;
       if (!newToken || !newUser) {
         throw new Error('Invalid login response');
@@ -129,6 +156,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       persistSession(newToken, newUser);
     } catch (err: any) {
       if (isApiUnavailableError(err)) {
+        if (isDemoAccountEmail(cleanEmail)) {
+          const mirrorSession = mirrorLogin(cleanEmail, password);
+          persistSession(mirrorSession.token, mirrorSession.user);
+          return;
+        }
         throw new Error(formatApiUnavailableMessage(err, 'Please check your connection and try again.'));
       }
       throw err;
@@ -141,14 +173,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     password: string,
     preferredLanguage = 'en'
   ) => {
-    const cleanLang = (['en', 'kn', 'hi'].includes(preferredLanguage)
+    const cleanLang = (['en', 'kn', 'hi', 'te'].includes(preferredLanguage)
       ? preferredLanguage
-      : 'en') as 'en' | 'kn' | 'hi';
+      : 'en') as 'en' | 'kn' | 'hi' | 'te';
 
     try {
       const res = await api.post('/auth/register', {
-        name,
-        email,
+        name: name.trim(),
+        email: email.trim(),
         password,
         preferredLanguage: cleanLang,
       });
@@ -181,7 +213,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     localStorage.removeItem('schemesaathi_user');
   };
 
-  const setLanguage = async (lang: 'en' | 'kn' | 'hi') => {
+  const setLanguage = async (lang: 'en' | 'kn' | 'hi' | 'te') => {
     i18n.changeLanguage(lang);
     localStorage.setItem('schemesaathi_lang', lang);
     if (user) {

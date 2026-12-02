@@ -10,7 +10,7 @@ export interface MirrorUser {
   name: string;
   email: string;
   role: 'user' | 'admin';
-  preferredLanguage: 'en' | 'kn' | 'hi';
+  preferredLanguage: 'en' | 'kn' | 'hi' | 'te';
 }
 
 interface StoredMirrorAccount extends MirrorUser {
@@ -85,6 +85,15 @@ const DEMO_ACCOUNTS: StoredMirrorAccount[] = [
     preferredLanguage: 'en',
   },
 ];
+
+export const DEMO_ACCOUNT_EMAILS = new Set(
+  DEMO_ACCOUNTS.map((acc) => acc.email.toLowerCase())
+);
+
+export function isDemoAccountEmail(email?: string | null): boolean {
+  if (!email || typeof email !== 'string') return false;
+  return DEMO_ACCOUNT_EMAILS.has(email.trim().toLowerCase());
+}
 
 const DEFAULT_DEMO_PROFILE: MirrorProfile = {
   userId: 'user_demo',
@@ -217,7 +226,7 @@ export function mirrorRegister(
   name: string,
   email: string,
   password: string,
-  preferredLanguage: 'en' | 'kn' | 'hi' = 'en'
+  preferredLanguage: 'en' | 'kn' | 'hi' | 'te' = 'en'
 ): { token: string; user: MirrorUser } {
   if (!name || typeof name !== 'string' || name.trim().length < 2) {
     throw new Error('Full name is required (minimum 2 characters).');
@@ -234,7 +243,7 @@ export function mirrorRegister(
     throw new Error('An account with this email already exists.');
   }
 
-  const cleanLang: 'en' | 'kn' | 'hi' = ['en', 'kn', 'hi'].includes(preferredLanguage)
+  const cleanLang: 'en' | 'kn' | 'hi' | 'te' = ['en', 'kn', 'hi', 'te'].includes(preferredLanguage)
     ? preferredLanguage
     : 'en';
 
@@ -312,7 +321,7 @@ export function getMirrorProfile(userId: string): MirrorProfile {
 
 export function saveMirrorProfile(
   userId: string,
-  patch: Partial<MirrorProfile> & { preferredLanguage?: 'en' | 'kn' | 'hi' }
+  patch: Partial<MirrorProfile> & { preferredLanguage?: 'en' | 'kn' | 'hi' | 'te' }
 ): MirrorProfile {
   const profiles = readStorage<Record<string, MirrorProfile>>(PROFILES_KEY, {});
   const existing = getMirrorProfile(userId);
@@ -326,7 +335,7 @@ export function saveMirrorProfile(
   profiles[userId] = updated;
   writeStorage(PROFILES_KEY, profiles);
 
-  if (patch.preferredLanguage && ['en', 'kn', 'hi'].includes(patch.preferredLanguage)) {
+  if (patch.preferredLanguage && ['en', 'kn', 'hi', 'te'].includes(patch.preferredLanguage)) {
     const registered = getRegisteredAccounts();
     const idx = registered.findIndex((a) => a.id === userId);
     if (idx >= 0) {

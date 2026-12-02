@@ -14,10 +14,11 @@ export const Compare: React.FC = () => {
   const { t, i18n } = useTranslation();
   const { compareSchemes, removeCompare, clearCompare } = useCompare();
 
-  const currentLang = (['en', 'kn', 'hi'].includes(i18n.language) ? i18n.language : 'en') as
+  const currentLang = (['en', 'kn', 'hi', 'te'].includes(i18n.language) ? i18n.language : 'en') as
     | 'en'
     | 'kn'
-    | 'hi';
+    | 'hi'
+    | 'te';
 
   const getLocalized = (scheme: (typeof compareSchemes)[number]) => {
     const tr = currentLang !== 'en' ? scheme.translations?.[currentLang] : undefined;

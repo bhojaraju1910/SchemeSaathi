@@ -25,9 +25,11 @@ test('matchFaq: returns null when no keywords match', () => {
 test('FAQS dataset contains at least 12 entries and never says "you are eligible"', () => {
   assert.ok(FAQS.length >= 12);
   for (const faq of FAQS) {
+    assert.ok(faq.answer.te && faq.answer.te.trim().length > 10);
     assert.equal(faq.answer.en.toLowerCase().includes('you are eligible'), false);
     assert.equal(faq.answer.kn.toLowerCase().includes('you are eligible'), false);
     assert.equal(faq.answer.hi.toLowerCase().includes('you are eligible'), false);
+    assert.equal(faq.answer.te.toLowerCase().includes('you are eligible'), false);
   }
 });
 

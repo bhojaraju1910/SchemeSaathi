@@ -44,6 +44,8 @@ export const AdminSchemeForm: React.FC = () => {
   const [knDesc, setKnDesc] = useState('');
   const [hiTitle, setHiTitle] = useState('');
   const [hiDesc, setHiDesc] = useState('');
+  const [teTitle, setTeTitle] = useState('');
+  const [teDesc, setTeDesc] = useState('');
 
   const [rules, setRules] = useState<RuleItem[]>([]);
 
@@ -75,6 +77,10 @@ export const AdminSchemeForm: React.FC = () => {
     if (scheme.translations?.hi) {
       setHiTitle(scheme.translations.hi.title || '');
       setHiDesc(scheme.translations.hi.shortDescription || '');
+    }
+    if (scheme.translations?.te) {
+      setTeTitle(scheme.translations.te.title || '');
+      setTeDesc(scheme.translations.te.shortDescription || '');
     }
 
     const rawRules = criteria?.rules || scheme.rules;
@@ -224,6 +230,13 @@ export const AdminSchemeForm: React.FC = () => {
       translations.hi = {
         title: hiTitle,
         shortDescription: hiDesc,
+        benefits,
+      };
+    }
+    if (teTitle || teDesc) {
+      translations.te = {
+        title: teTitle,
+        shortDescription: teDesc,
         benefits,
       };
     }
@@ -495,10 +508,10 @@ export const AdminSchemeForm: React.FC = () => {
               {/* 3. Translations */}
               <div className="space-y-4">
                 <h2 className="font-display text-[22px] font-bold text-[var(--navy)] pb-2 border-b border-[var(--line)]">
-                  03. Kannada & Hindi Content (Optional)
+                  03. Kannada, Hindi &amp; Telugu Content (Optional)
                 </h2>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="p-4 rounded-[12px] bg-[var(--cream)] border border-[var(--line)] space-y-3">
                     <p className="text-sm font-bold text-[var(--navy)]">ಕನ್ನಡ (Kannada)</p>
                     <input
@@ -531,6 +544,24 @@ export const AdminSchemeForm: React.FC = () => {
                       value={hiDesc}
                       onChange={(e) => setHiDesc(e.target.value)}
                       placeholder="संक्षिप्त विवरण..."
+                      className="editorial-input w-full px-3 py-2 text-sm"
+                    />
+                  </div>
+
+                  <div className="p-4 rounded-[12px] bg-[var(--cream)] border border-[var(--line)] space-y-3">
+                    <p className="text-sm font-bold text-[var(--navy)]">తెలుగు (Telugu)</p>
+                    <input
+                      type="text"
+                      value={teTitle}
+                      onChange={(e) => setTeTitle(e.target.value)}
+                      placeholder="పథకం పేరు..."
+                      className="editorial-input w-full px-3 py-2 text-sm"
+                    />
+                    <textarea
+                      rows={2}
+                      value={teDesc}
+                      onChange={(e) => setTeDesc(e.target.value)}
+                      placeholder="సంక్షిప్త వివరణ..."
                       className="editorial-input w-full px-3 py-2 text-sm"
                     />
                   </div>

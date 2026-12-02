@@ -69,7 +69,8 @@ export function queryHardcodedSchemes(
           s.shortDescription.toLowerCase().includes(q) ||
           s.category.toLowerCase().includes(q) ||
           (s.translations?.kn?.title && s.translations.kn.title.toLowerCase().includes(q)) ||
-          (s.translations?.hi?.title && s.translations.hi.title.toLowerCase().includes(q))
+          (s.translations?.hi?.title && s.translations.hi.title.toLowerCase().includes(q)) ||
+          (s.translations?.te?.title && s.translations.te.title.toLowerCase().includes(q))
       );
     }
   }

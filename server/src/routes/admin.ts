@@ -240,8 +240,8 @@ router.put('/criteria/:schemeId', async (req: AuthRequest, res: Response): Promi
   }
 });
 
-// Get community suggestions (admin only, paginated, newest first)
-router.get('/suggestions', async (req: AuthRequest, res: Response): Promise<void> => {
+// Get community feedback (admin only, paginated, newest first)
+const getFeedbackHandler = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const type = typeof req.query.type === 'string' ? req.query.type : undefined;
     const status = typeof req.query.status === 'string' ? req.query.status : undefined;
@@ -257,12 +257,15 @@ router.get('/suggestions', async (req: AuthRequest, res: Response): Promise<void
 
     res.status(200).json(result);
   } catch (err: any) {
-    res.status(err?.statusCode || 500).json({ message: err.message || 'Failed to fetch suggestions' });
+    res.status(err?.statusCode || 500).json({ message: err.message || 'Failed to fetch feedback' });
   }
-});
+};
 
-// Update suggestion status only (admin only)
-router.patch('/suggestions/:id', async (req: AuthRequest, res: Response): Promise<void> => {
+router.get('/suggestions', getFeedbackHandler);
+router.get('/feedback', getFeedbackHandler);
+
+// Update feedback status only (admin only)
+const patchFeedbackHandler = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
     const status = String(req.body?.status || '').trim() as SuggestionStatus;
@@ -276,31 +279,37 @@ router.patch('/suggestions/:id', async (req: AuthRequest, res: Response): Promis
 
     const updated = await SuggestionModel.updateStatus(id, status);
     if (!updated) {
-      res.status(404).json({ message: 'Suggestion not found' });
+      res.status(404).json({ message: 'Feedback item not found' });
       return;
     }
 
-    res.status(200).json({ message: 'Suggestion status updated', suggestion: updated });
+    res.status(200).json({ message: 'Feedback status updated', suggestion: updated });
   } catch (err: any) {
-    res.status(err?.statusCode || 500).json({ message: err.message || 'Failed to update suggestion status' });
+    res.status(err?.statusCode || 500).json({ message: err.message || 'Failed to update feedback status' });
   }
-});
+};
 
-// Delete suggestion (admin only)
-router.delete('/suggestions/:id', async (req: AuthRequest, res: Response): Promise<void> => {
+router.patch('/suggestions/:id', patchFeedbackHandler);
+router.patch('/feedback/:id', patchFeedbackHandler);
+
+// Delete feedback (admin only)
+const deleteFeedbackHandler = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
     const { id } = req.params;
     const deleted = await SuggestionModel.deleteById(id);
     if (!deleted) {
-      res.status(404).json({ message: 'Suggestion not found' });
+      res.status(404).json({ message: 'Feedback item not found' });
       return;
     }
 
-    res.status(200).json({ message: 'Suggestion deleted successfully' });
+    res.status(200).json({ message: 'Feedback deleted successfully' });
   } catch (err: any) {
-    res.status(err?.statusCode || 500).json({ message: err.message || 'Failed to delete suggestion' });
+    res.status(err?.statusCode || 500).json({ message: err.message || 'Failed to delete feedback' });
   }
-});
+};
+
+router.delete('/suggestions/:id', deleteFeedbackHandler);
+router.delete('/feedback/:id', deleteFeedbackHandler);
 
 // List registered users (admin only, safe fields only, never passwordHash)
 router.get('/users', async (_req: AuthRequest, res: Response): Promise<void> => {

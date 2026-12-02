@@ -48,6 +48,7 @@ import type { SchemeData } from '../components/SchemeCard';
 function getLocaleSpeechLang(lang: string): string {
   if (lang === 'kn') return 'kn-IN';
   if (lang === 'hi') return 'hi-IN';
+  if (lang === 'te') return 'te-IN';
   return 'en-IN';
 }
 
@@ -299,7 +300,9 @@ export const SchemeDetails: React.FC = () => {
   }
 
   const { scheme, criteria } = data;
-  const currentLang = i18n.language as 'en' | 'kn' | 'hi';
+  const currentLang = (['en', 'kn', 'hi', 'te'].includes(i18n.language)
+    ? i18n.language
+    : 'en') as 'en' | 'kn' | 'hi' | 'te';
 
   const hasTranslation =
     currentLang !== 'en' &&

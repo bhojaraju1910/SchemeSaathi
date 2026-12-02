@@ -168,7 +168,9 @@ export const Saved: React.FC = () => {
     }
   };
 
-  const currentLang = i18n.language as 'en' | 'kn' | 'hi';
+  const currentLang = (['en', 'kn', 'hi', 'te'].includes(i18n.language)
+    ? i18n.language
+    : 'en') as 'en' | 'kn' | 'hi' | 'te';
 
   return (
     <div className="pb-12 animate-fade-up">

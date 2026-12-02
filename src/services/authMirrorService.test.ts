@@ -7,6 +7,7 @@ import {
   getMirrorProfile,
   getMirrorSavedSchemes,
   isApiUnavailableError,
+  isDemoAccountEmail,
   isMirrorToken,
   mirrorLogin,
   mirrorRegister,
@@ -31,6 +32,11 @@ test('mirrorLogin authenticates Demo User and Admin User and rejects invalid pas
 
   assert.throws(() => mirrorLogin('demo@schemesaathi.test', 'WrongPass'), /Invalid email or password/);
   assert.throws(() => mirrorLogin('missing@example.com', 'Demo@123'), /Invalid email or password/);
+
+  assert.equal(isDemoAccountEmail('demo@schemesaathi.test'), true);
+  assert.equal(isDemoAccountEmail('  ADMIN@SCHEMESAATHI.TEST '), true);
+  assert.equal(isDemoAccountEmail('citizen@example.com'), false);
+  assert.equal(isDemoAccountEmail(''), false);
 });
 
 test('mirrorRegister creates account, enforces duplicate/validation checks, and persists login & profile', () => {
@@ -40,9 +46,9 @@ test('mirrorRegister creates account, enforces duplicate/validation checks, and 
   assert.throws(() => mirrorRegister('Ananya', 'bad-email', 'Pass@123'), /valid email/);
   assert.throws(() => mirrorRegister('Ananya', 'ananya@example.com', '123'), /at least 6 characters/);
 
-  const reg = mirrorRegister('Ananya Rao', 'Ananya@Example.com', 'Secret@123', 'kn');
+  const reg = mirrorRegister('Ananya Rao', 'Ananya@Example.com', 'Secret@123', 'te');
   assert.equal(reg.user.email, 'ananya@example.com');
-  assert.equal(reg.user.preferredLanguage, 'kn');
+  assert.equal(reg.user.preferredLanguage, 'te');
   assert.equal(isMirrorToken(reg.token), true);
 
   assert.throws(() => mirrorRegister('Duplicate', 'ananya@example.com', 'Secret@123'), /already exists/);
@@ -78,7 +84,7 @@ test('mirror saved schemes, application status, and dashboard stats work for Dem
   assert.equal(saved[0].status, 'applied');
 
   const stats = getMirrorDashboardStats('user_demo');
-  assert.equal(stats.availableSchemes, 60);
+  assert.equal(stats.availableSchemes, 84);
   assert.equal(stats.savedSchemes, 1);
   assert.equal(stats.applicationLinks, 1);
   assert.ok(stats.potentialMatches >= 2);

@@ -61,12 +61,12 @@ export const AdminSuggestions: React.FC = () => {
       params.set('page', String(page));
       params.set('limit', '20');
 
-      const res = await api.get(`/admin/suggestions?${params.toString()}`);
+      const res = await api.get(`/admin/feedback?${params.toString()}`);
       setSuggestions(Array.isArray(res.data?.suggestions) ? res.data.suggestions : []);
       setTotal(res.data?.total ?? 0);
       setTotalPages(res.data?.totalPages ?? 1);
     } catch (err: any) {
-      setError(err?.response?.data?.message || 'Failed to load community suggestions.');
+      setError(err?.response?.data?.message || 'Failed to load community feedback.');
     } finally {
       setLoading(false);
     }
@@ -80,12 +80,12 @@ export const AdminSuggestions: React.FC = () => {
     setActionLoadingId(id);
     setError(null);
     try {
-      await api.patch(`/admin/suggestions/${id}`, { status: nextStatus });
+      await api.patch(`/admin/feedback/${id}`, { status: nextStatus });
       setSuggestions((prev) =>
         prev.map((item) => (item._id === id ? { ...item, status: nextStatus } : item))
       );
     } catch (err: any) {
-      setError(err?.response?.data?.message || 'Failed to update suggestion status.');
+      setError(err?.response?.data?.message || 'Failed to update feedback status.');
     } finally {
       setActionLoadingId(null);
     }
@@ -95,12 +95,12 @@ export const AdminSuggestions: React.FC = () => {
     setActionLoadingId(id);
     setError(null);
     try {
-      await api.delete(`/admin/suggestions/${id}`);
+      await api.delete(`/admin/feedback/${id}`);
       setSuggestions((prev) => prev.filter((item) => item._id !== id));
       setDeleteConfirmId(null);
       setTotal((prev) => Math.max(0, prev - 1));
     } catch (err: any) {
-      setError(err?.response?.data?.message || 'Failed to delete suggestion.');
+      setError(err?.response?.data?.message || 'Failed to delete feedback item.');
     } finally {
       setActionLoadingId(null);
     }
@@ -171,7 +171,7 @@ export const AdminSuggestions: React.FC = () => {
         eyebrow="Administrator Inbox"
         title={
           <>
-            Community <AccentWord>Suggestions</AccentWord>
+            Community <AccentWord>Feedback</AccentWord>
           </>
         }
         subtitle={
@@ -379,8 +379,8 @@ export const AdminSuggestions: React.FC = () => {
                             type="button"
                             onClick={() => setDeleteConfirmId(s._id)}
                             className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-full bg-[var(--paper)] border border-[var(--line)] text-[var(--muted)] hover:text-[var(--error)] hover:border-[var(--error)] transition-colors duration-150 cursor-pointer"
-                            title="Delete Suggestion"
-                            aria-label="Delete Suggestion"
+                            title="Delete Feedback"
+                            aria-label="Delete Feedback"
                           >
                             <TrashIcon size={16} />
                           </button>

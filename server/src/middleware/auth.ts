@@ -9,7 +9,7 @@ export interface AuthRequest extends Request {
     email: string;
     role: 'user' | 'admin';
     name: string;
-    preferredLanguage: 'en' | 'kn' | 'hi';
+    preferredLanguage: 'en' | 'kn' | 'hi' | 'te';
   };
 }
 

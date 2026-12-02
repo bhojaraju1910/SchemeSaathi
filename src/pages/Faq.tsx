@@ -20,7 +20,11 @@ export const Faq: React.FC = () => {
   const navigate = useNavigate();
   const inputRef = useRef<HTMLInputElement | null>(null);
 
-  const lang = (['en', 'kn', 'hi'].includes(i18n.language) ? i18n.language : 'en') as 'en' | 'kn' | 'hi';
+  const lang = (['en', 'kn', 'hi', 'te'].includes(i18n.language) ? i18n.language : 'en') as
+    | 'en'
+    | 'kn'
+    | 'hi'
+    | 'te';
 
   const createInitialMessages = (): ChatMessage[] => [
     {
@@ -123,14 +127,15 @@ export const Faq: React.FC = () => {
       );
     }
 
-    if (text.includes('(/suggest)')) {
-      const parts = text.split('(/suggest)');
+    if (text.includes('(/feedback)') || text.includes('(/suggest)')) {
+      const token = text.includes('(/feedback)') ? '(/feedback)' : '(/suggest)';
+      const parts = text.split(token);
       return (
         <>
           {parts[0]}
           (
-          <Link to="/suggest" className="text-[var(--accent-ink)] font-bold underline underline-offset-2">
-            /suggest
+          <Link to="/feedback" className="text-[var(--accent-ink)] font-bold underline underline-offset-2">
+            /feedback
           </Link>
           )
           {parts[1]}
@@ -144,11 +149,15 @@ export const Faq: React.FC = () => {
   return (
     <div className="pb-12 animate-fade-up">
       <PageHero
-        eyebrow="Guidance Assistant"
+        eyebrow={t('faqPage.heroEyebrow', 'Guidance Assistant')}
         title={
-          <>
-            SchemeSaathi <AccentWord>Help</AccentWord> & FAQ
-          </>
+          lang === 'en' ? (
+            <>
+              SchemeSaathi <AccentWord>Help</AccentWord> & FAQ
+            </>
+          ) : (
+            t('faqPage.headerTitle')
+          )
         }
         subtitle={t('faqPage.headerSubtitle')}
       />
@@ -219,7 +228,7 @@ export const Faq: React.FC = () => {
                           type="button"
                           onClick={() =>
                             navigate(
-                              `/suggest?type=other&message=${encodeURIComponent(
+                              `/feedback?type=other&message=${encodeURIComponent(
                                 msg.unmatchedQuery || ''
                               )}`,
                               {

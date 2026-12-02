@@ -15,7 +15,7 @@
     "register": "Register",
     "logout": "Log out",
     "profile": "Profile",
-    "suggest": "Suggest",
+    "suggest": "Feedback",
     "faq": "FAQ",
     "compare": "Compare"
   },
@@ -95,8 +95,10 @@
     "levelCentral": "Central Government",
     "levelState": "State Government",
     "allStates": "All States",
-    "foundCount": "Found {{count}} schemes",
-    "noSchemesFound": "No schemes match your filter criteria."
+    "foundCount": "Browse Central, Karnataka, and Andhra Pradesh welfare programs",
+    "noSchemesFound": "No schemes match your filter criteria.",
+    "missingPrompt": "Missing a scheme or need an update?",
+    "sendFeedbackLink": "Share feedback or suggest a scheme"
   },
   "schemeDetails": {
     "back": "Back to Schemes",
@@ -154,6 +156,18 @@
     "noAccount": "Don't have an account?",
     "haveAccount": "Already registered?"
   },
+  "authExtra": {
+    "loginEyebrow": "Account Access",
+    "loginCardEyebrow": "Member Sign-In",
+    "demoEyebrow": "Demo Review Access",
+    "asideLoginEyebrow": "Family-First Public Guide",
+    "asideLoginDesc": "Sign in to save your family profile, inspect plain-language eligibility checks, and prepare required document checklists.",
+    "registerEyebrow": "Free Account",
+    "registerCardEyebrow": "New Household Account",
+    "preferredLangLabel": "Preferred Language for Assistance",
+    "asideRegisterEyebrow": "Free & Private",
+    "asideRegisterDesc": "Your account stores basic non-sensitive household details so you can quickly review relevant schemes and document checklists."
+  },
   "admin": {
     "title": "Admin Scheme Management",
     "addNew": "Add New Scheme",
@@ -174,12 +188,12 @@
     "saveSchemeBtn": "Save Scheme & Rules"
   },
   "suggestPage": {
-    "title": "Help Us Improve SchemeSaathi",
+    "title": "Share Feedback & Ideas",
     "subtitle": "Suggest a government scheme to include, request a helpful feature, or share general feedback with our team.",
-    "typeLabel": "What would you like to share?",
+    "typeLabel": "What kind of feedback would you like to share?",
     "typeScheme": "Suggest a scheme",
     "typeFeature": "Request a feature",
-    "typeOther": "Other feedback",
+    "typeOther": "General feedback",
     "schemeName": "Scheme Name",
     "schemeNamePlaceholder": "e.g. Karnataka Gruha Lakshmi or Central Scholarship",
     "schemeLevelState": "State or Central",
@@ -191,19 +205,29 @@
     "featureTitlePlaceholder": "e.g. Filter schemes by disability percentage",
     "featureDetails": "What should it do?",
     "featureDetailsPlaceholder": "Explain how this feature would help families...",
-    "otherMessage": "Message",
+    "otherMessage": "Feedback Message",
     "otherMessagePlaceholder": "Share your question, correction, or feedback...",
     "optionalContact": "Optional Contact Details",
     "nameLabel": "Your Name (Optional)",
     "namePlaceholder": "e.g. Ramesh",
     "emailLabel": "Email Address (Optional — only if you want a reply)",
     "emailPlaceholder": "you@example.com",
-    "privacyNote": "Do not enter Aadhaar, bank, phone or other sensitive details. We use your suggestion only to improve SchemeSaathi.",
-    "submitBtn": "Send Suggestion",
+    "privacyNote": "Do not enter Aadhaar, bank, phone or other sensitive details. We use your feedback only to improve SchemeSaathi.",
+    "submitBtn": "Send Feedback",
     "submitting": "Sending...",
-    "successMsg": "Thank you. We read every suggestion."
+    "successMsg": "Thank you. We read all community feedback."
+  },
+  "feedbackExtra": {
+    "heroEyebrow": "Community Feedback",
+    "formEyebrow": "01 · Feedback Form",
+    "asideEyebrow": "Community Review",
+    "asideTitle": "How your feedback helps families",
+    "asideDesc": "Every submitted scheme link, correction, or feature idea is reviewed by our editorial team and checked against official government notifications.",
+    "asideQuestion": "Have a quick question?",
+    "asideLink": "Visit SchemeSaathi Help & FAQ"
   },
   "faqPage": {
+    "heroEyebrow": "Guidance Assistant",
     "headerTitle": "SchemeSaathi Help",
     "headerSubtitle": "Ask a question or pick one below",
     "clearChat": "Clear chat",
@@ -211,12 +235,12 @@
     "inputPlaceholder": "Type your question here...",
     "sendBtn": "Send",
     "relatedHeading": "Related questions:",
-    "noMatch": "I am not sure about that yet. You can check the official portal at https://www.myscheme.gov.in/ or tell us what you want to know.",
-    "sendToTeam": "Send this question to the team"
+    "noMatch": "I am not sure about that yet. You can check the official portal at https://www.myscheme.gov.in/ or share feedback with our team.",
+    "sendToTeam": "Send this in Feedback"
   },
   "adminSuggestions": {
-    "title": "Community Suggestions",
-    "subtitle": "Review scheme suggestions, feature requests, and feedback submitted by visitors.",
+    "title": "Community Feedback",
+    "subtitle": "Review scheme ideas, feature requests, and feedback submitted by visitors.",
     "backToSchemes": "Back to Schemes",
     "copyCsv": "Copy as CSV",
     "copiedCsv": "Copied CSV!",
@@ -224,10 +248,10 @@
     "filterStatus": "Filter by Status",
     "allTypes": "All Types",
     "allStatuses": "All Statuses",
-    "emptyTitle": "No Suggestions Found",
-    "emptyDesc": "No community suggestions match the selected filters yet."
+    "emptyTitle": "No Feedback Found",
+    "emptyDesc": "No community feedback entries match the selected filters yet."
   },
-  "announcement": "Guidance only · Always verify on official portals · English · ಕನ್ನಡ · हिन्दी",
+  "announcement": "Guidance only · Always verify on official portals · English · ಕನ್ನಡ · हिन्दी · తెలుగు",
   "textSize": {
     "label": "Text size",
     "small": "Default text size",
@@ -299,13 +323,82 @@
     "confirmPortal": "Confirm details on official portal"
   },
   "footer": {
+    "advisoryPrefix": "Official Advisory:",
+    "advisoryBody": "SchemeSaathi is an independent informational matching guide built for Indian families. It does not process applications, approve claims, or represent any government ministry. Always submit applications directly on official state or central portals.",
+    "brandSummary": "A privacy-first welfare scheme finder explaining rules in plain English, Kannada, Hindi, and Telugu without asking for Aadhaar or bank numbers.",
+    "exploreHeading": "Explore",
+    "portalsHeading": "Official Portals",
+    "commitmentsHeading": "Our Commitments",
+    "c1": "Zero Aadhaar or bank collection",
+    "c2": "Plain-language eligibility reasons",
+    "c3": "Clear verification status badges",
+    "c4": "Direct links to official portals",
+    "sdgLine": "Aligned with UN Sustainable Development Goals: SDG 1 (No Poverty), SDG 10 (Reduced Inequalities), SDG 16 (Strong Institutions).",
     "cursorEffects": "Cursor effects",
     "cursorOn": "On",
     "cursorOff": "Off"
   },
   "dashboardExtra": {
+    "eyebrow": "Household Overview",
     "profileStrength": "Profile strength",
     "strengthCount": "{{done}} of {{total}} completed",
-    "completeNow": "Complete profile for sharper matches"
+    "completeNow": "Complete profile for sharper matches",
+    "welcomeBack": "Welcome back,",
+    "saveToTrackDocs": "Save a scheme to track docs",
+    "acrossSaved": "Across saved scheme checklists",
+    "viewAllMatches": "View all matches"
+  },
+  "landing": {
+    "eyebrow": "Central, Karnataka & Andhra Pradesh Welfare Directory · EN · ಕನ್ನಡ · हिन्दी · తెలుగు",
+    "heroHeadingBefore": "Welfare schemes your family",
+    "heroHeadingAccent": "can",
+    "heroHeadingAfter": "actually claim",
+    "quickCta": "Check in 1 minute",
+    "privacyLine": "No Aadhaar. No bank details. Clear rules in plain language.",
+    "statCatalog": "Central + KA + AP",
+    "statCatalogSub": "Unified Welfare Catalog",
+    "statCatsSub": "Household Categories",
+    "statLangsSub": "Languages (EN · ಕನ್ನಡ · हिन्दी · తెలుగు)",
+    "statZeroSub": "Aadhaar or Bank IDs Asked",
+    "stepsEyebrow": "Three Calm Steps",
+    "marqueeEyebrow": "Browse Catalog Preview",
+    "marqueeLink": "Explore full catalog",
+    "catsEyebrow": "Organized by Household Need",
+    "catsTitle": "Browse by category",
+    "browseCategory": "Browse",
+    "viewAllSchemes": "View all schemes",
+    "clarityEyebrow": "Built for Clarity",
+    "clarityTitle": "Plain answers, not dense guesswork",
+    "clarityBody": "Every recommendation shows which household conditions line up and highlights any details you still need to confirm directly on the official portal.",
+    "clarityFaqBtn": "Ask Help & FAQ",
+    "clarityFeedbackBtn": "Share Feedback",
+    "flagshipEyebrow": "Flagship Support",
+    "flagshipTitle": "Popular Welfare Schemes",
+    "whoEyebrow": "Who SchemeSaathi Serves",
+    "closingEyebrow": "Free · Private · Clear",
+    "closingTitle": "Start finding schemes for your family today",
+    "closingBody": "Answer a few non-sensitive questions and keep track of required documents cleanly in one place."
+  },
+  "chatbot": {
+    "launcherLabel": "Ask SchemeSaathi AI",
+    "launcherShort": "AI Guide",
+    "title": "SchemeSaathi AI",
+    "subtitle": "Eligibility & Document Guide",
+    "newChat": "New chat",
+    "close": "Close assistant",
+    "greeting": "Namaste! Ask me about any Central, Karnataka, or Andhra Pradesh welfare scheme — eligibility rules, benefits, or required documents — in English, Kannada, Hindi, or Telugu.",
+    "starterHeading": "Try asking:",
+    "starter1": "What schemes help senior citizens in Andhra Pradesh or Karnataka?",
+    "starter2": "Scholarships for college students in India",
+    "starter3": "Monthly support schemes for women heads of households",
+    "starter4": "Financial assistance schemes for farmers",
+    "inputPlaceholder": "Ask about schemes, eligibility, or documents...",
+    "send": "Send",
+    "thinking": "Searching scheme catalog...",
+    "matchedLabel": "Relevant Schemes",
+    "followUpLabel": "Follow-up questions",
+    "retry": "Retry",
+    "errorFallback": "Could not reach the AI assistant right now. Please try again.",
+    "disclaimer": "AI guidance based on our catalog · Always verify final rules on official government portals."
   }
 }

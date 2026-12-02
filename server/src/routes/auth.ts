@@ -39,8 +39,8 @@ router.post('/register', async (req: Request, res: Response): Promise<void> => {
     const passwordHash = await bcrypt.hash(password, salt);
 
     const cleanPreferredLanguage =
-      typeof preferredLanguage === 'string' && ['en', 'kn', 'hi'].includes(preferredLanguage)
-        ? (preferredLanguage as 'en' | 'kn' | 'hi')
+      typeof preferredLanguage === 'string' && ['en', 'kn', 'hi', 'te'].includes(preferredLanguage)
+        ? (preferredLanguage as 'en' | 'kn' | 'hi' | 'te')
         : 'en';
 
     const user = await UserModel.create({

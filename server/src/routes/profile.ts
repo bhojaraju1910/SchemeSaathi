@@ -80,7 +80,7 @@ router.put('/', auth, async (req: AuthRequest, res: Response): Promise<void> => 
     );
 
     // If preferredLanguage was updated
-    if (preferredLanguage && ['en', 'kn', 'hi'].includes(preferredLanguage)) {
+    if (preferredLanguage && ['en', 'kn', 'hi', 'te'].includes(preferredLanguage)) {
       await UserModel.updateOne({ _id: req.user!.id }, { preferredLanguage });
     }
 

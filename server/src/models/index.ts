@@ -19,7 +19,7 @@ export interface IUser {
   email: string;
   passwordHash: string;
   role: 'user' | 'admin';
-  preferredLanguage: 'en' | 'kn' | 'hi';
+  preferredLanguage: 'en' | 'kn' | 'hi' | 'te';
   createdAt: Date;
 }
 
@@ -54,6 +54,7 @@ export interface IScheme {
   translations?: {
     kn?: { title?: string; shortDescription?: string; benefits?: string[] };
     hi?: { title?: string; shortDescription?: string; benefits?: string[] };
+    te?: { title?: string; shortDescription?: string; benefits?: string[] };
   };
   createdAt: Date;
 }
@@ -94,7 +95,7 @@ interface IUserDoc extends Document {
   email: string;
   passwordHash: string;
   role: 'user' | 'admin';
-  preferredLanguage: 'en' | 'kn' | 'hi';
+  preferredLanguage: 'en' | 'kn' | 'hi' | 'te';
   createdAt: Date;
 }
 
@@ -103,7 +104,7 @@ const UserSchema = new Schema<IUserDoc>({
   email: { type: String, required: true, unique: true, lowercase: true, trim: true },
   passwordHash: { type: String, required: true },
   role: { type: String, enum: ['user', 'admin'], default: 'user' },
-  preferredLanguage: { type: String, enum: ['en', 'kn', 'hi'], default: 'en' },
+  preferredLanguage: { type: String, enum: ['en', 'kn', 'hi', 'te'], default: 'en' },
   createdAt: { type: Date, default: Date.now },
 });
 
@@ -147,6 +148,7 @@ interface ISchemeDoc extends Document {
   translations?: {
     kn?: { title?: string; shortDescription?: string; benefits?: string[] };
     hi?: { title?: string; shortDescription?: string; benefits?: string[] };
+    te?: { title?: string; shortDescription?: string; benefits?: string[] };
   };
   createdAt: Date;
 }
@@ -339,6 +341,7 @@ function buildMongoSchemeFilter(filter: any = {}): Record<string, any> {
       { category: regex },
       { 'translations.kn.title': regex },
       { 'translations.hi.title': regex },
+      { 'translations.te.title': regex },
     ];
     if (query.$or) {
       query.$and = [{ $or: query.$or }, { $or: searchClause }];
@@ -372,13 +375,23 @@ function filterMemorySchemes(list: IScheme[], filter: any = {}): IScheme[] {
         s.shortDescription.toLowerCase().includes(q) ||
         s.category.toLowerCase().includes(q) ||
         (s.translations?.kn?.title && s.translations.kn.title.toLowerCase().includes(q)) ||
-        (s.translations?.hi?.title && s.translations.hi.title.toLowerCase().includes(q))
+        (s.translations?.hi?.title && s.translations.hi.title.toLowerCase().includes(q)) ||
+        (s.translations?.te?.title && s.translations.te.title.toLowerCase().includes(q))
     );
   }
   return result;
 }
 
 // ---------- Idempotent Seed Helper (called ONLY by `npm run seed` CLI or tests) ----------
+
+export function isSeededDemoEmail(email: string): boolean {
+  const clean = String(email || '').trim().toLowerCase();
+  return clean === 'demo@schemesaathi.test' || clean === 'admin@schemesaathi.test';
+}
+
+export function isSeededDemoUserId(id: string): boolean {
+  return id === 'user_demo' || id === 'user_admin';
+}
 
 export function loadCanonicalSeedFile(): any[] {
   const canonicalPath = path.resolve(process.cwd(), 'server/src/seed/schemes.json');
@@ -391,10 +404,210 @@ export function loadCanonicalSeedFile(): any[] {
   return JSON.parse(raw);
 }
 
+/**
+ * Populates canonical schemes & criteria in `inMemoryDB` if currently empty
+ * so public catalog reads never throw HTTP 503 when MongoDB is unreachable.
+ */
+export function ensureSeedSchemesInMemory(): void {
+  if (inMemoryDB.schemes.size > 0) return;
+  try {
+    const items = loadCanonicalSeedFile();
+    for (const item of items) {
+      const slug = String(item.slug || item.id || toSlug(item.title)).toLowerCase().trim();
+      const schemeId = item.id || item._id || slug;
+      const verified = Boolean(item.verified);
+      inMemoryDB.schemes.set(schemeId, {
+        _id: schemeId,
+        slug,
+        title: item.title,
+        shortDescription: item.shortDescription,
+        category: item.category,
+        level: item.level,
+        state: item.state || 'All',
+        benefits: item.benefits || [],
+        documentsRequired: item.documentsRequired || [],
+        applyUrl: item.applyUrl || 'https://www.myscheme.gov.in/',
+        sourceUrl: item.sourceUrl || 'https://www.myscheme.gov.in/',
+        isActive: item.isActive !== false,
+        verified,
+        lastVerified: verified && item.lastVerified ? new Date(item.lastVerified) : null,
+        isSample: Boolean(item.isSample),
+        translations: item.translations || {},
+        createdAt: new Date(),
+      });
+      if (Array.isArray(item.rules)) {
+        inMemoryDB.criteria.set(schemeId, {
+          _id: `crit_${schemeId}`,
+          schemeId,
+          rules: item.rules,
+        });
+      }
+    }
+  } catch {
+    // Ignore seed file read error in isolated test environments
+  }
+}
+
+export function ensureDemoAccountInMemory(emailOrId?: string): void {
+  const key = String(emailOrId || '').trim().toLowerCase();
+  if (
+    (!key || key === 'admin@schemesaathi.test' || key === 'user_admin') &&
+    !Array.from(inMemoryDB.users.values()).some((u) => u.email === 'admin@schemesaathi.test')
+  ) {
+    inMemoryDB.users.set('user_admin', {
+      _id: 'user_admin',
+      name: 'Administrator',
+      email: 'admin@schemesaathi.test',
+      passwordHash: bcrypt.hashSync('Admin@123', 10),
+      role: 'admin',
+      preferredLanguage: 'en',
+      createdAt: new Date(),
+    });
+  }
+
+  if (
+    (!key || key === 'demo@schemesaathi.test' || key === 'user_demo') &&
+    !Array.from(inMemoryDB.users.values()).some((u) => u.email === 'demo@schemesaathi.test')
+  ) {
+    ensureSeedSchemesInMemory();
+    inMemoryDB.users.set('user_demo', {
+      _id: 'user_demo',
+      name: 'Ramesh Kumar',
+      email: 'demo@schemesaathi.test',
+      passwordHash: bcrypt.hashSync('Demo@123', 10),
+      role: 'user',
+      preferredLanguage: 'en',
+      createdAt: new Date(),
+    });
+    if (!inMemoryDB.profiles.has('user_demo')) {
+      inMemoryDB.profiles.set('user_demo', {
+        _id: 'profile_demo',
+        userId: 'user_demo',
+        age: 62,
+        incomeRange: 'low',
+        state: 'Karnataka',
+        category: ['senior_citizen'],
+        occupation: '',
+        familySize: 3,
+        updatedAt: new Date(),
+      });
+    }
+    const starterSlugs = ['kar-006-sandhya-suraksha-yojana', 'kar-002-gruha-jyothi-scheme'];
+    for (const s of inMemoryDB.schemes.values()) {
+      if (starterSlugs.includes(s.slug)) {
+        const savedKey = `user_demo_${s._id}`;
+        if (!inMemoryDB.savedSchemes.has(savedKey)) {
+          inMemoryDB.savedSchemes.set(savedKey, {
+            _id: `saved_${s._id}`,
+            userId: 'user_demo',
+            schemeId: s._id,
+            savedAt: new Date(),
+          });
+        }
+      }
+    }
+  }
+}
+
 export interface UpsertSeedSummary {
   schemesUpserted: number;
   criteriaUpserted: number;
   demoAccountsInserted: number;
+}
+
+export async function ensureDemoAccountsInMongo(
+  onInsert?: (count: number) => void
+): Promise<number> {
+  if (!isMongoConnected()) return 0;
+  let insertedCount = 0;
+
+  const adminExists = await UserMongoModel.findOne({ email: 'admin@schemesaathi.test' }).lean();
+  if (!adminExists) {
+    const adminHash = await bcrypt.hash('Admin@123', 10);
+    await UserMongoModel.updateOne(
+      { email: 'admin@schemesaathi.test' },
+      {
+        $setOnInsert: {
+          name: 'Administrator',
+          email: 'admin@schemesaathi.test',
+          passwordHash: adminHash,
+          role: 'admin',
+          preferredLanguage: 'en',
+          createdAt: new Date(),
+        },
+      },
+      { upsert: true }
+    );
+    insertedCount += 1;
+  }
+
+  let demoUser = await UserMongoModel.findOne({ email: 'demo@schemesaathi.test' }).lean();
+  let demoCreated = false;
+  if (!demoUser) {
+    const demoHash = await bcrypt.hash('Demo@123', 10);
+    demoUser = await UserMongoModel.findOneAndUpdate(
+      { email: 'demo@schemesaathi.test' },
+      {
+        $setOnInsert: {
+          name: 'Ramesh Kumar',
+          email: 'demo@schemesaathi.test',
+          passwordHash: demoHash,
+          role: 'user',
+          preferredLanguage: 'en',
+          createdAt: new Date(),
+        },
+      },
+      { upsert: true, new: true }
+    ).lean();
+    insertedCount += 1;
+    demoCreated = true;
+  }
+
+  if (demoUser) {
+    const demoUserId = String(demoUser._id);
+    await ProfileMongoModel.updateOne(
+      { userId: demoUserId },
+      {
+        $setOnInsert: {
+          userId: demoUserId,
+          age: 62,
+          incomeRange: 'low',
+          state: 'Karnataka',
+          category: ['senior_citizen'],
+          occupation: '',
+          familySize: 3,
+          updatedAt: new Date(),
+        },
+      },
+      { upsert: true }
+    );
+
+    if (demoCreated) {
+      const starterSlugs = ['kar-006-sandhya-suraksha-yojana', 'kar-002-gruha-jyothi-scheme'];
+      const starterSchemes = await SchemeMongoModel.find(
+        { slug: { $in: starterSlugs } },
+        { _id: 1 }
+      ).lean();
+      for (const s of starterSchemes) {
+        await SavedSchemeMongoModel.updateOne(
+          { userId: demoUserId, schemeId: String(s._id) },
+          {
+            $setOnInsert: {
+              userId: demoUserId,
+              schemeId: String(s._id),
+              savedAt: new Date(),
+            },
+          },
+          { upsert: true }
+        );
+      }
+    }
+  }
+
+  if (onInsert && insertedCount > 0) {
+    onInsert(insertedCount);
+  }
+  return insertedCount;
 }
 
 /**
@@ -488,89 +701,9 @@ export async function upsertSeedData(
       }
     }
 
-    // Seed demo/admin users ONLY if missing ($setOnInsert — preserves existing accounts)
-    const adminExists = await UserMongoModel.findOne({ email: 'admin@schemesaathi.test' }).lean();
-    if (!adminExists) {
-      const adminHash = await bcrypt.hash('Admin@123', 10);
-      await UserMongoModel.updateOne(
-        { email: 'admin@schemesaathi.test' },
-        {
-          $setOnInsert: {
-            name: 'Administrator',
-            email: 'admin@schemesaathi.test',
-            passwordHash: adminHash,
-            role: 'admin',
-            preferredLanguage: 'en',
-            createdAt: new Date(),
-          },
-        },
-        { upsert: true }
-      );
-      demoAccountsInserted += 1;
-    }
-
-    let demoUser = await UserMongoModel.findOne({ email: 'demo@schemesaathi.test' }).lean();
-    let demoCreated = false;
-    if (!demoUser) {
-      const demoHash = await bcrypt.hash('Demo@123', 10);
-      demoUser = await UserMongoModel.findOneAndUpdate(
-        { email: 'demo@schemesaathi.test' },
-        {
-          $setOnInsert: {
-            name: 'Ramesh Kumar',
-            email: 'demo@schemesaathi.test',
-            passwordHash: demoHash,
-            role: 'user',
-            preferredLanguage: 'en',
-            createdAt: new Date(),
-          },
-        },
-        { upsert: true, new: true }
-      ).lean();
-      demoAccountsInserted += 1;
-      demoCreated = true;
-    }
-
-    if (demoUser) {
-      const demoUserId = String(demoUser._id);
-      await ProfileMongoModel.updateOne(
-        { userId: demoUserId },
-        {
-          $setOnInsert: {
-            userId: demoUserId,
-            age: 62,
-            incomeRange: 'low',
-            state: 'Karnataka',
-            category: ['senior_citizen'],
-            occupation: '',
-            familySize: 3,
-            updatedAt: new Date(),
-          },
-        },
-        { upsert: true }
-      );
-
-      if (demoCreated) {
-        const starterSlugs = ['kar-006-sandhya-suraksha-yojana', 'kar-002-gruha-jyothi-scheme'];
-        const starterSchemes = await SchemeMongoModel.find(
-          { slug: { $in: starterSlugs } },
-          { _id: 1 }
-        ).lean();
-        for (const s of starterSchemes) {
-          await SavedSchemeMongoModel.updateOne(
-            { userId: demoUserId, schemeId: String(s._id) },
-            {
-              $setOnInsert: {
-                userId: demoUserId,
-                schemeId: String(s._id),
-                savedAt: new Date(),
-              },
-            },
-            { upsert: true }
-          );
-        }
-      }
-    }
+    await ensureDemoAccountsInMongo((inserted) => {
+      demoAccountsInserted += inserted;
+    });
 
     return { schemesUpserted, criteriaUpserted, demoAccountsInserted };
   }
@@ -667,7 +800,7 @@ export async function upsertSeedData(
 
 export const UserModel = {
   async findOne(query: { email?: string; _id?: string }): Promise<IUser | null> {
-    if (useMongo()) {
+    if (isMongoConnected()) {
       const mongoQuery: Record<string, any> = {};
       if (query.email) mongoQuery.email = query.email.trim().toLowerCase();
       if (query._id) {
@@ -678,6 +811,12 @@ export const UserModel = {
       return doc ? normalizeDoc<IUser>(doc) : null;
     }
 
+    if ((query.email && isSeededDemoEmail(query.email)) || (query._id && isSeededDemoUserId(query._id))) {
+      ensureDemoAccountInMemory(query.email || query._id);
+    } else {
+      useMongo();
+    }
+
     for (const u of inMemoryDB.users.values()) {
       if (query.email && u.email.toLowerCase() === query.email.toLowerCase()) return { ...u };
       if (query._id && u._id === query._id) return { ...u };
@@ -686,10 +825,16 @@ export const UserModel = {
   },
 
   async findById(id: string): Promise<IUser | null> {
-    if (useMongo()) {
+    if (isMongoConnected()) {
       if (!mongoose.isValidObjectId(id)) return null;
       const doc = await UserMongoModel.findById(id).lean();
       return doc ? normalizeDoc<IUser>(doc) : null;
+    }
+
+    if (isSeededDemoUserId(id)) {
+      ensureDemoAccountInMemory(id);
+    } else {
+      useMongo();
     }
 
     const u = inMemoryDB.users.get(id);
@@ -724,10 +869,16 @@ export const UserModel = {
   },
 
   async updateOne(query: { _id: string }, update: Partial<IUser>): Promise<void> {
-    if (useMongo()) {
+    if (isMongoConnected()) {
       if (!mongoose.isValidObjectId(query._id)) return;
       await UserMongoModel.updateOne({ _id: query._id }, { $set: update });
       return;
+    }
+
+    if (isSeededDemoUserId(query._id)) {
+      ensureDemoAccountInMemory(query._id);
+    } else {
+      useMongo();
     }
 
     const u = inMemoryDB.users.get(query._id);
@@ -786,9 +937,15 @@ export const UserModel = {
 
 export const ProfileModel = {
   async findOne(query: { userId: string }): Promise<IProfile | null> {
-    if (useMongo()) {
+    if (isMongoConnected()) {
       const doc = await ProfileMongoModel.findOne({ userId: query.userId }).lean();
       return doc ? normalizeDoc<IProfile>(doc) : null;
+    }
+
+    if (isSeededDemoUserId(query.userId)) {
+      ensureDemoAccountInMemory(query.userId);
+    } else {
+      useMongo();
     }
 
     const p = inMemoryDB.profiles.get(query.userId);
@@ -800,7 +957,7 @@ export const ProfileModel = {
     update: Partial<IProfile>,
     _opts?: any
   ): Promise<IProfile> {
-    if (useMongo()) {
+    if (isMongoConnected()) {
       const doc = await ProfileMongoModel.findOneAndUpdate(
         { userId: query.userId },
         {
@@ -813,6 +970,12 @@ export const ProfileModel = {
         { upsert: true, new: true }
       ).lean();
       return normalizeDoc<IProfile>(doc);
+    }
+
+    if (isSeededDemoUserId(query.userId)) {
+      ensureDemoAccountInMemory(query.userId);
+    } else {
+      useMongo();
     }
 
     let p = inMemoryDB.profiles.get(query.userId);
@@ -838,7 +1001,7 @@ export const ProfileModel = {
 
 export const SchemeModel = {
   async find(filter: any = {}): Promise<IScheme[]> {
-    if (useMongo()) {
+    if (isMongoConnected()) {
       const query = buildMongoSchemeFilter(filter);
       const docs = await SchemeMongoModel.find(query, CARD_PROJECTION)
         .sort({ level: -1, createdAt: -1 })
@@ -846,6 +1009,7 @@ export const SchemeModel = {
       return docs.map((d) => normalizeDoc<IScheme>(d));
     }
 
+    ensureSeedSchemesInMemory();
     const all = Array.from(inMemoryDB.schemes.values());
     return filterMemorySchemes(all, filter).map((s) => ({ ...s }));
   },
@@ -864,7 +1028,7 @@ export const SchemeModel = {
     const page = Math.max(1, options.page || 1);
     const limit = Math.max(1, Math.min(100, options.limit || 12));
 
-    if (useMongo()) {
+    if (isMongoConnected()) {
       const query = buildMongoSchemeFilter(options.filter);
       const [docs, total] = await Promise.all([
         SchemeMongoModel.find(query, CARD_PROJECTION)
@@ -883,6 +1047,7 @@ export const SchemeModel = {
       };
     }
 
+    ensureSeedSchemesInMemory();
     const all = filterMemorySchemes(Array.from(inMemoryDB.schemes.values()), options.filter);
     const total = all.length;
     const totalPages = Math.max(1, Math.ceil(total / limit));
@@ -897,12 +1062,13 @@ export const SchemeModel = {
   },
 
   async findActiveForMatching(): Promise<IScheme[]> {
-    if (useMongo()) {
+    if (isMongoConnected()) {
       const docs = await SchemeMongoModel.find({ isActive: { $ne: false } }, CARD_PROJECTION)
         .lean();
       return docs.map((d) => normalizeDoc<IScheme>(d));
     }
 
+    ensureSeedSchemesInMemory();
     return Array.from(inMemoryDB.schemes.values())
       .filter((s) => s.isActive !== false)
       .map((s) => ({ ...s }));
@@ -912,7 +1078,7 @@ export const SchemeModel = {
     const uniqueIds = Array.from(new Set(ids.filter(Boolean)));
     if (uniqueIds.length === 0) return [];
 
-    if (useMongo()) {
+    if (isMongoConnected()) {
       const objectIds = uniqueIds.filter((id) => mongoose.isValidObjectId(id));
       const docs = await SchemeMongoModel.find(
         {
@@ -926,6 +1092,7 @@ export const SchemeModel = {
       return docs.map((d) => normalizeDoc<IScheme>(d));
     }
 
+    ensureSeedSchemesInMemory();
     const found: IScheme[] = [];
     for (const id of uniqueIds) {
       const direct = inMemoryDB.schemes.get(id);
@@ -946,7 +1113,7 @@ export const SchemeModel = {
   async findById(id: string): Promise<IScheme | null> {
     if (!id) return null;
 
-    if (useMongo()) {
+    if (isMongoConnected()) {
       const query = mongoose.isValidObjectId(id)
         ? { $or: [{ _id: id }, { slug: id.toLowerCase() }] }
         : { slug: id.toLowerCase() };
@@ -954,6 +1121,7 @@ export const SchemeModel = {
       return doc ? normalizeDoc<IScheme>(doc) : null;
     }
 
+    ensureSeedSchemesInMemory();
     const s = inMemoryDB.schemes.get(id);
     if (s) return { ...s };
     for (const item of inMemoryDB.schemes.values()) {
@@ -963,17 +1131,19 @@ export const SchemeModel = {
   },
 
   async countDocuments(filter: any = {}): Promise<number> {
-    if (useMongo()) {
+    if (isMongoConnected()) {
       const query = buildMongoSchemeFilter(filter);
       return SchemeMongoModel.countDocuments(query);
     }
+    ensureSeedSchemesInMemory();
     return filterMemorySchemes(Array.from(inMemoryDB.schemes.values()), filter).length;
   },
 
   async countVerified(): Promise<number> {
-    if (useMongo()) {
+    if (isMongoConnected()) {
       return SchemeMongoModel.countDocuments({ isActive: { $ne: false }, verified: true });
     }
+    ensureSeedSchemesInMemory();
     return Array.from(inMemoryDB.schemes.values()).filter(
       (s) => s.isActive !== false && s.verified === true
     ).length;
@@ -1075,19 +1245,21 @@ export const SchemeModel = {
 
 export const CriteriaModel = {
   async findOne(query: { schemeId: string }): Promise<IEligibilityCriteria | null> {
-    if (useMongo()) {
+    if (isMongoConnected()) {
       const doc = await CriteriaMongoModel.findOne({ schemeId: query.schemeId }).lean();
       return doc ? normalizeDoc<IEligibilityCriteria>(doc) : null;
     }
+    ensureSeedSchemesInMemory();
     const c = inMemoryDB.criteria.get(query.schemeId);
     return c ? { ...c } : null;
   },
 
   async find(): Promise<IEligibilityCriteria[]> {
-    if (useMongo()) {
+    if (isMongoConnected()) {
       const docs = await CriteriaMongoModel.find().lean();
       return docs.map((d) => normalizeDoc<IEligibilityCriteria>(d));
     }
+    ensureSeedSchemesInMemory();
     return Array.from(inMemoryDB.criteria.values()).map((c) => ({ ...c }));
   },
 
@@ -1095,11 +1267,12 @@ export const CriteriaModel = {
     const unique = Array.from(new Set(schemeIds.filter(Boolean)));
     if (unique.length === 0) return [];
 
-    if (useMongo()) {
+    if (isMongoConnected()) {
       const docs = await CriteriaMongoModel.find({ schemeId: { $in: unique } }).lean();
       return docs.map((d) => normalizeDoc<IEligibilityCriteria>(d));
     }
 
+    ensureSeedSchemesInMemory();
     const result: IEligibilityCriteria[] = [];
     for (const id of unique) {
       const c = inMemoryDB.criteria.get(id);
@@ -1147,12 +1320,18 @@ export const CriteriaModel = {
 
 export const SavedSchemeModel = {
   async findOne(query: { userId: string; schemeId: string }): Promise<ISavedScheme | null> {
-    if (useMongo()) {
+    if (isMongoConnected()) {
       const doc = await SavedSchemeMongoModel.findOne({
         userId: query.userId,
         schemeId: query.schemeId,
       }).lean();
       return doc ? normalizeDoc<ISavedScheme>(doc) : null;
+    }
+
+    if (isSeededDemoUserId(query.userId)) {
+      ensureDemoAccountInMemory(query.userId);
+    } else {
+      useMongo();
     }
 
     const key = `${query.userId}_${query.schemeId}`;
@@ -1161,11 +1340,17 @@ export const SavedSchemeModel = {
   },
 
   async find(query: { userId: string }): Promise<ISavedScheme[]> {
-    if (useMongo()) {
+    if (isMongoConnected()) {
       const docs = await SavedSchemeMongoModel.find({ userId: query.userId })
         .sort({ savedAt: -1 })
         .lean();
       return docs.map((d) => normalizeDoc<ISavedScheme>(d));
+    }
+
+    if (isSeededDemoUserId(query.userId)) {
+      ensureDemoAccountInMemory(query.userId);
+    } else {
+      useMongo();
     }
 
     const list: ISavedScheme[] = [];
@@ -1179,13 +1364,19 @@ export const SavedSchemeModel = {
   },
 
   async create(data: { userId: string; schemeId: string }): Promise<ISavedScheme> {
-    if (useMongo()) {
+    if (isMongoConnected()) {
       const doc = await SavedSchemeMongoModel.findOneAndUpdate(
         { userId: data.userId, schemeId: data.schemeId },
         { $setOnInsert: { userId: data.userId, schemeId: data.schemeId, savedAt: new Date() } },
         { upsert: true, new: true }
       ).lean();
       return normalizeDoc<ISavedScheme>(doc);
+    }
+
+    if (isSeededDemoUserId(data.userId)) {
+      ensureDemoAccountInMemory(data.userId);
+    } else {
+      useMongo();
     }
 
     const key = `${data.userId}_${data.schemeId}`;
@@ -1200,7 +1391,7 @@ export const SavedSchemeModel = {
   },
 
   async deleteOne(query: { userId: string; schemeId: string }): Promise<boolean> {
-    if (useMongo()) {
+    if (isMongoConnected()) {
       const res = await SavedSchemeMongoModel.deleteOne({
         userId: query.userId,
         schemeId: query.schemeId,
@@ -1208,13 +1399,25 @@ export const SavedSchemeModel = {
       return (res.deletedCount || 0) > 0;
     }
 
+    if (isSeededDemoUserId(query.userId)) {
+      ensureDemoAccountInMemory(query.userId);
+    } else {
+      useMongo();
+    }
+
     const key = `${query.userId}_${query.schemeId}`;
     return inMemoryDB.savedSchemes.delete(key);
   },
 
   async countDocuments(query: { userId: string }): Promise<number> {
-    if (useMongo()) {
+    if (isMongoConnected()) {
       return SavedSchemeMongoModel.countDocuments({ userId: query.userId });
+    }
+
+    if (isSeededDemoUserId(query.userId)) {
+      ensureDemoAccountInMemory(query.userId);
+    } else {
+      useMongo();
     }
 
     let count = 0;
@@ -1231,7 +1434,7 @@ export const ApplicationModel = {
     schemeId: string;
     status?: 'clicked' | 'applied' | 'not_applied';
   }): Promise<IApplication> {
-    if (useMongo()) {
+    if (isMongoConnected()) {
       const doc = await ApplicationMongoModel.create({
         userId: data.userId,
         schemeId: data.schemeId,
@@ -1239,6 +1442,12 @@ export const ApplicationModel = {
         status: data.status || 'clicked',
       });
       return normalizeDoc<IApplication>(doc.toObject());
+    }
+
+    if (isSeededDemoUserId(data.userId)) {
+      ensureDemoAccountInMemory(data.userId);
+    } else {
+      useMongo();
     }
 
     const app: IApplication = {
@@ -1256,7 +1465,7 @@ export const ApplicationModel = {
     query: { userId: string; schemeId: string },
     update: { status: 'clicked' | 'applied' | 'not_applied' }
   ): Promise<IApplication | null> {
-    if (useMongo()) {
+    if (isMongoConnected()) {
       const doc = await ApplicationMongoModel.findOneAndUpdate(
         { userId: query.userId, schemeId: query.schemeId },
         {
@@ -1266,6 +1475,12 @@ export const ApplicationModel = {
         { upsert: true, new: true }
       ).lean();
       return doc ? normalizeDoc<IApplication>(doc) : null;
+    }
+
+    if (isSeededDemoUserId(query.userId)) {
+      ensureDemoAccountInMemory(query.userId);
+    } else {
+      useMongo();
     }
 
     for (const app of inMemoryDB.applications.values()) {
@@ -1278,8 +1493,14 @@ export const ApplicationModel = {
   },
 
   async countDocuments(query: { userId?: string } = {}): Promise<number> {
-    if (useMongo()) {
+    if (isMongoConnected()) {
       return ApplicationMongoModel.countDocuments(query.userId ? { userId: query.userId } : {});
+    }
+
+    if (query.userId && isSeededDemoUserId(query.userId)) {
+      ensureDemoAccountInMemory(query.userId);
+    } else {
+      useMongo();
     }
 
     let count = 0;

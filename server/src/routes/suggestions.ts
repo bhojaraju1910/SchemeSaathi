@@ -8,12 +8,12 @@ import { getJwtSecret } from '../utils/jwt.ts';
 
 const router = Router();
 
-// Rate-limit public suggestion submissions to 5 per hour per IP
+// Rate-limit public feedback submissions to 5 per hour per IP
 const suggestionLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
   max: 5,
   message: {
-    message: 'Too many suggestions submitted from this connection. Please try again in an hour.',
+    message: 'Too many feedback submissions from this connection. Please try again in an hour.',
   },
   standardHeaders: true,
   legacyHeaders: false,
@@ -39,7 +39,7 @@ function extractOptionalUserId(req: Request): string | undefined {
   return undefined;
 }
 
-// Public POST /api/suggestions
+// Public POST /api/feedback (and /api/suggestions alias)
 router.post('/', suggestionLimiter, async (req: Request, res: Response): Promise<void> => {
   try {
     const userId = extractOptionalUserId(req);
@@ -60,7 +60,7 @@ router.post('/', suggestionLimiter, async (req: Request, res: Response): Promise
 
     if (!result.valid || !result.data) {
       res.status(400).json({
-        message: result.message || 'Please check your suggestion details and try again.',
+        message: result.message || 'Please check your feedback details and try again.',
         errors: result.errors,
       });
       return;
@@ -70,11 +70,11 @@ router.post('/', suggestionLimiter, async (req: Request, res: Response): Promise
 
     // Return a generic confirmation only (never return email or stored PII)
     res.status(201).json({
-      message: 'Thank you. We read every suggestion.',
+      message: 'Thank you. We read every piece of feedback.',
     });
   } catch (err: any) {
     res.status(err?.statusCode || 500).json({
-      message: 'Unable to submit your suggestion right now. Please try again later.',
+      message: 'Unable to submit your feedback right now. Please try again later.',
     });
   }
 });

@@ -8,6 +8,7 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ProtectedRoute from './components/ProtectedRoute';
 import CompareTray from './components/CompareTray';
+import AiChatbot from './components/AiChatbot';
 import Landing from './pages/Landing';
 
 const Login = lazy(() => import('./pages/Login'));
@@ -65,6 +66,7 @@ export default function App() {
                   <Route path="/schemes" element={<Schemes />} />
                   <Route path="/schemes/:id" element={<SchemeDetails />} />
                   <Route path="/compare" element={<Compare />} />
+                  <Route path="/feedback" element={<Suggest />} />
                   <Route path="/suggest" element={<Suggest />} />
                   <Route path="/faq" element={<Faq />} />
 
@@ -128,6 +130,14 @@ export default function App() {
                     }
                   />
                   <Route
+                    path="/admin/feedback"
+                    element={
+                      <ProtectedRoute adminOnly>
+                        <AdminSuggestions />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
                     path="/admin/suggestions"
                     element={
                       <ProtectedRoute adminOnly>
@@ -152,6 +162,7 @@ export default function App() {
 
             <Footer />
             <CompareTray />
+            <AiChatbot />
           </div>
         </BrowserRouter>
       </CompareProvider>

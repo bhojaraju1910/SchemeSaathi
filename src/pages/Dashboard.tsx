@@ -172,15 +172,16 @@ export const Dashboard: React.FC = () => {
   return (
     <div className="pb-12 animate-fade-up">
       <PageHero
-        eyebrow="Household Overview"
+        eyebrow={t('dashboardExtra.eyebrow', 'Household Overview')}
         title={
           <>
-            Family Welfare <AccentWord>Dashboard</AccentWord>
+            {t('dashboard.title')}
           </>
         }
         subtitle={
           <>
-            Welcome back, <span className="text-[var(--cream)] font-bold">{user?.name}</span>.
+            {t('dashboardExtra.welcomeBack', 'Welcome back,')}{' '}
+            <span className="text-[var(--cream)] font-bold">{user?.name}</span>.
           </>
         }
         actions={
@@ -223,8 +224,8 @@ export const Dashboard: React.FC = () => {
                 value={docsReady.formatted}
                 subtext={
                   docsReady.total > 0
-                    ? 'Across saved scheme checklists'
-                    : 'Save a scheme to track docs'
+                    ? t('dashboardExtra.acrossSaved', 'Across saved scheme checklists')
+                    : t('dashboardExtra.saveToTrackDocs', 'Save a scheme to track docs')
                 }
               />
               <StatCard
@@ -236,7 +237,7 @@ export const Dashboard: React.FC = () => {
             {/* Next Best Step Deterministic Guidance Card */}
             <section
               aria-label={t('dashboard.nextStepTitle', 'Next best step')}
-              className="editorial-card p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5 border-l-4 border-l-[var(--accent)]"
+              className="editorial-card p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5"
             >
               <div className="space-y-1.5 max-w-2xl">
                 <p className="eyebrow text-[var(--accent-ink)]">
@@ -310,7 +311,7 @@ export const Dashboard: React.FC = () => {
                   to="/recommendations"
                   className="inline-flex items-center gap-1.5 text-sm font-bold text-[var(--accent-ink)] hover:underline underline-offset-4"
                 >
-                  <span>View all matches</span>
+                  <span>{t('dashboardExtra.viewAllMatches', 'View all matches')}</span>
                   <ArrowRightIcon size={15} />
                 </Link>
               </div>
@@ -345,7 +346,9 @@ export const Dashboard: React.FC = () => {
             {/* Browse Categories + Quick Actions */}
             <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-8 border-t border-[var(--line)]">
               <div className="lg:col-span-7 space-y-4">
-                <h2 className="font-display text-xl font-bold text-[var(--navy)]">Browse by category</h2>
+                <h2 className="font-display text-xl font-bold text-[var(--navy)]">
+                  {t('landing.catsTitle', 'Browse by category')}
+                </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {CATEGORIES.map((cat) => (
                     <Link

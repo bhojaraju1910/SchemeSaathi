@@ -38,7 +38,10 @@ export const Navbar: React.FC = () => {
     navigate('/login', { replace: true, state: null });
   };
 
-  const isActive = (path: string) => location.pathname === path;
+  const isActive = (path: string) =>
+    path === '/feedback'
+      ? location.pathname === '/feedback' || location.pathname === '/suggest'
+      : location.pathname === path;
 
   const navLinks = [
     { to: '/schemes', label: t('nav.schemes') },
@@ -48,7 +51,7 @@ export const Navbar: React.FC = () => {
       badge: compareIds.length > 0 ? compareIds.length : undefined,
     },
     { to: '/faq', label: t('nav.faq') },
-    { to: '/suggest', label: t('nav.suggest') },
+    { to: '/feedback', label: t('nav.suggest') },
     ...(user
       ? [
           { to: '/recommendations', label: t('nav.recommendations') },
@@ -102,12 +105,12 @@ export const Navbar: React.FC = () => {
       </div>
 
       <header className="no-print sticky top-0 z-40 bg-[var(--cream)] border-b border-[var(--line)]">
-        <div className="max-w-[1380px] mx-auto px-4 sm:px-6">
-          <div className="flex items-center justify-between h-16 gap-4">
+        <div className="max-w-[1380px] mx-auto px-3 sm:px-6">
+          <div className="flex items-center justify-between h-16 gap-2 sm:gap-4">
             {/* Left: Editorial Geometric Logo + Wordmark */}
             <Link
               to="/"
-              className="font-display inline-flex items-center gap-2.5 text-[20px] sm:text-[21px] font-bold text-[var(--navy)] whitespace-nowrap shrink-0"
+              className="font-display inline-flex items-center gap-2 sm:gap-2.5 text-[18px] sm:text-[21px] font-bold text-[var(--navy)] whitespace-nowrap shrink-0"
             >
               <svg
                 width="28"
@@ -138,7 +141,7 @@ export const Navbar: React.FC = () => {
 
             {/* Center: Navigation Links (Desktop xl+) */}
             <nav
-              className="hidden xl:flex items-center gap-3 2xl:gap-4"
+              className="hidden xl:flex items-center gap-2.5 2xl:gap-4 min-w-0"
               aria-label="Main navigation"
             >
               {navLinks.map((link) => {
@@ -224,14 +227,14 @@ export const Navbar: React.FC = () => {
             </div>
 
             {/* Mobile / Tablet Controls */}
-            <div className="flex xl:hidden items-center gap-2 shrink-0">
+            <div className="flex xl:hidden items-center gap-1.5 sm:gap-2 shrink-0">
               <LanguageSelector />
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 aria-label="Toggle navigation menu"
                 aria-expanded={mobileMenuOpen}
-                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full border border-[var(--line)] bg-[var(--paper)] text-[var(--navy)] hover:border-[var(--navy)] transition-colors cursor-pointer"
+                className="min-h-[40px] min-w-[40px] sm:min-h-[44px] sm:min-w-[44px] inline-flex items-center justify-center rounded-full border border-[var(--line)] bg-[var(--paper)] text-[var(--navy)] hover:border-[var(--navy)] transition-colors cursor-pointer"
               >
                 {mobileMenuOpen ? <CloseIcon size={20} /> : <MenuIcon size={20} />}
               </button>

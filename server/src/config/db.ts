@@ -16,7 +16,11 @@ interface MongooseGlobalCache {
   promise: Promise<typeof mongoose> | null;
   storageMode: StorageMode;
   loggedMemoryMode: boolean;
+  lastFailureAt?: number;
+  lastFailureUri?: string;
 }
+
+const FAILURE_COOLDOWN_MS = 15_000;
 
 const globalForMongoose = globalThis as unknown as {
   __ssMongooseCache?: MongooseGlobalCache;
@@ -66,9 +70,9 @@ export function getMongoUriFromEnv(): string {
 
 /**
  * Connects to MongoDB Atlas with serverless connection caching across invocations.
- * - Never seeds on startup or on request (seeding runs ONLY via `npm run seed`).
- * - In production (NODE_ENV=production), missing or failing MONGODB_URI throws HTTP 503.
- * - Local in-memory store is allowed ONLY when NODE_ENV !== 'production' and MONGODB_URI is empty.
+ * - In production (NODE_ENV=production), missing or failing MONGODB_URI throws HTTP 503 for non-demo writes/sessions.
+ * - Local in-memory store is allowed when NODE_ENV !== 'production' and MONGODB_URI is empty,
+ *   or for read-only public scheme catalog & seeded demo sessions when MongoDB is unreachable.
  */
 export async function connectDB(): Promise<void> {
   const uri = getMongoUriFromEnv();
@@ -93,7 +97,19 @@ export async function connectDB(): Promise<void> {
 
   if (mongoose.connection.readyState === 1 && cache.conn) {
     cache.storageMode = 'mongodb';
+    cache.lastFailureAt = undefined;
     return;
+  }
+
+  if (
+    cache.lastFailureAt &&
+    cache.lastFailureUri === uri &&
+    Date.now() - cache.lastFailureAt < FAILURE_COOLDOWN_MS
+  ) {
+    cache.storageMode = 'memory';
+    throw new DatabaseUnavailableError(
+      'Unable to connect to database right now. Please try again shortly.'
+    );
   }
 
   if (!cache.promise) {
@@ -108,6 +124,7 @@ export async function connectDB(): Promise<void> {
       })
       .then((conn) => {
         console.log('[SchemeSaathi] MongoDB Connected successfully.');
+        cache.lastFailureAt = undefined;
         return conn;
       });
   }
@@ -119,6 +136,8 @@ export async function connectDB(): Promise<void> {
     cache.promise = null;
     cache.conn = null;
     cache.storageMode = 'memory';
+    cache.lastFailureAt = Date.now();
+    cache.lastFailureUri = uri;
     console.error('[SchemeSaathi] MongoDB connection failed:', err?.message || err);
     throw new DatabaseUnavailableError(
       'Unable to connect to database right now. Please try again shortly.'

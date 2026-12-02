@@ -84,10 +84,18 @@ const QUICK_CATEGORY_OPTIONS = [
   { value: 'general', label: 'General' },
 ];
 
-const QUICK_STATES = ['Karnataka', 'All', 'Maharashtra', 'Tamil Nadu', 'Kerala', 'Other'];
+const QUICK_STATES = [
+  'Karnataka',
+  'Andhra Pradesh',
+  'All',
+  'Maharashtra',
+  'Tamil Nadu',
+  'Kerala',
+  'Other',
+];
 
 export const Landing: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const { registerSchemes } = useCompare();
 
@@ -106,7 +114,7 @@ export const Landing: React.FC = () => {
   const statsRef = useRef<HTMLElement | null>(null);
   const [statsVisible, setStatsVisible] = useState(false);
   const [animatedCats, setAnimatedCats] = useState<number>(7);
-  const [animatedLangs, setAnimatedLangs] = useState<number>(3);
+  const [animatedLangs, setAnimatedLangs] = useState<number>(4);
 
   const quickAgeRef = useRef<HTMLInputElement | null>(null);
 
@@ -161,7 +169,7 @@ export const Landing: React.FC = () => {
 
     if (prefersReduced) {
       setAnimatedCats(7);
-      setAnimatedLangs(3);
+      setAnimatedLangs(4);
       return;
     }
 
@@ -197,7 +205,7 @@ export const Landing: React.FC = () => {
       const progress = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - progress, 3);
       setAnimatedCats(Math.max(1, Math.round(eased * 7)));
-      setAnimatedLangs(Math.max(1, Math.round(eased * 3)));
+      setAnimatedLangs(Math.max(1, Math.round(eased * 4)));
       if (progress < 1) {
         rafId = requestAnimationFrame(step);
       }
@@ -237,14 +245,6 @@ export const Landing: React.FC = () => {
     [qcAge, qcState, qcIncome, qcCategories, catalog]
   );
 
-  const categoryCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    for (const s of catalog) {
-      counts[s.category] = (counts[s.category] || 0) + 1;
-    }
-    return counts;
-  }, [catalog]);
-
   const featuredSchemes = useMemo(() => catalog.slice(0, 3), [catalog]);
   const marqueeSchemes = useMemo(() => catalog.slice(0, 10), [catalog]);
 
@@ -282,11 +282,22 @@ export const Landing: React.FC = () => {
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-14 sm:py-20 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
           <div className="lg:col-span-6 space-y-6 animate-fade-up">
             <p className="eyebrow text-[var(--accent)]">
-              Karnataka & Central Welfare Directory · EN · ಕನ್ನಡ · हिन्दी
+              {t(
+                'landing.eyebrow',
+                'Central, Karnataka & Andhra Pradesh Welfare Directory · EN · ಕನ್ನಡ · हिन्दी · తెలుగు'
+              )}
             </p>
 
-            <h1 className="font-display text-balance text-[clamp(2.4rem,6vw,4.25rem)] font-bold text-[var(--cream)] leading-[1.04]">
-              Welfare schemes your family <AccentWord>can</AccentWord> actually claim
+            <h1
+              className={`font-display text-balance font-bold text-[var(--cream)] ${
+                i18n.language === 'en'
+                  ? 'text-[clamp(2.4rem,6vw,4.25rem)] leading-[1.04]'
+                  : 'text-[clamp(2rem,4.8vw,3.35rem)] leading-[1.24]'
+              }`}
+            >
+              {t('landing.heroHeadingBefore', 'Welfare schemes your family')}{' '}
+              <AccentWord>{t('landing.heroHeadingAccent', 'can')}</AccentWord>{' '}
+              {t('landing.heroHeadingAfter', 'actually claim')}
             </h1>
 
             <p className="text-base sm:text-lg text-[var(--muted-dark)] leading-relaxed max-w-xl">
@@ -299,7 +310,7 @@ export const Landing: React.FC = () => {
                 onClick={scrollToQuickCheck}
                 className="btn-accent-pill px-7 py-3 inline-flex items-center justify-center gap-2 text-base cursor-pointer"
               >
-                <span>Check in 1 minute</span>
+                <span>{t('landing.quickCta', 'Check in 1 minute')}</span>
                 <ArrowRightIcon size={18} />
               </button>
 
@@ -312,8 +323,8 @@ export const Landing: React.FC = () => {
             </div>
 
             <div className="pt-2 flex items-start gap-2.5 text-sm text-[var(--muted-dark)] max-w-lg">
-              <ShieldIcon size={18} className="text-[var(--accent)] mt-0.5" />
-              <p>No Aadhaar. No bank details. Clear rules in plain language.</p>
+              <ShieldIcon size={18} className="text-[var(--accent)] mt-0.5 shrink-0" />
+              <p>{t('landing.privacyLine', 'No Aadhaar. No bank details. Clear rules in plain language.')}</p>
             </div>
           </div>
 
@@ -415,11 +426,11 @@ export const Landing: React.FC = () => {
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-8 sm:py-10">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8 lg:divide-x divide-[var(--line)]">
             <div className="flex flex-col justify-between">
-              <p className="font-display text-xl sm:text-2xl lg:whitespace-nowrap font-bold text-[var(--navy)] leading-tight">
-                Central + Karnataka
+              <p className="font-display text-xl sm:text-2xl font-bold text-[var(--navy)] leading-tight">
+                {t('landing.statCatalog', 'Central + KA + AP')}
               </p>
               <p className="text-sm font-medium text-[var(--muted)] mt-2">
-                Unified Welfare Catalog
+                {t('landing.statCatalogSub', 'Unified Welfare Catalog')}
               </p>
             </div>
             <div className="lg:pl-8 flex flex-col justify-between">
@@ -427,7 +438,7 @@ export const Landing: React.FC = () => {
                 {animatedCats}
               </p>
               <p className="text-sm font-medium text-[var(--muted)] mt-2">
-                Household Categories
+                {t('landing.statCatsSub', 'Household Categories')}
               </p>
             </div>
             <div className="lg:pl-8 flex flex-col justify-between">
@@ -435,7 +446,7 @@ export const Landing: React.FC = () => {
                 {animatedLangs}
               </p>
               <p className="text-sm font-medium text-[var(--muted)] mt-2">
-                Languages (EN · ಕನ್ನಡ · हिन्दी)
+                {t('landing.statLangsSub', 'Languages (EN · ಕನ್ನಡ · हिन्दी · తెలుగు)')}
               </p>
             </div>
             <div className="lg:pl-8 flex flex-col justify-between">
@@ -443,7 +454,7 @@ export const Landing: React.FC = () => {
                 0
               </p>
               <p className="text-sm font-medium text-[var(--muted)] mt-2">
-                Aadhaar or Bank IDs Asked
+                {t('landing.statZeroSub', 'Aadhaar or Bank IDs Asked')}
               </p>
             </div>
           </div>
@@ -636,7 +647,7 @@ export const Landing: React.FC = () => {
       <section className="bg-[var(--paper)] border-y border-[var(--line)] py-14 sm:py-20">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 space-y-10">
           <div className="max-w-2xl space-y-2">
-            <p className="eyebrow text-[var(--accent-ink)]">Three Calm Steps</p>
+            <p className="eyebrow text-[var(--accent-ink)]">{t('landing.stepsEyebrow', 'Three Calm Steps')}</p>
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-[var(--navy)]">
               {t('howItWorks.title')}
             </h2>
@@ -672,12 +683,12 @@ export const Landing: React.FC = () => {
       {/* 5. Scheme Marquee Strip */}
       <section className="py-10 sm:py-12 overflow-hidden border-b border-[var(--line)] cream-fluted-subtle" aria-label="Featured schemes ticker">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 mb-5 flex items-center justify-between gap-4">
-          <p className="eyebrow text-[var(--muted)]">Browse Catalog Preview</p>
+          <p className="eyebrow text-[var(--muted)]">{t('landing.marqueeEyebrow', 'Browse Catalog Preview')}</p>
           <Link
             to="/schemes"
             className="text-sm font-bold text-[var(--accent-ink)] hover:underline underline-offset-4 inline-flex items-center gap-1"
           >
-            <span>Explore full catalog</span>
+            <span>{t('landing.marqueeLink', 'Explore full catalog')}</span>
             <ArrowRightIcon size={15} />
           </Link>
         </div>
@@ -719,16 +730,22 @@ export const Landing: React.FC = () => {
       <section className="max-w-[1200px] mx-auto px-4 sm:px-6 py-14 sm:py-20 space-y-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-2">
-            <p className="eyebrow text-[var(--accent-ink)]">Organized by Household Need</p>
+            <p className="eyebrow text-[var(--accent-ink)]">{t('landing.catsEyebrow', 'Organized by Household Need')}</p>
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-[var(--navy)]">
-              Browse by <AccentWord>category</AccentWord>
+              {i18n.language === 'en' ? (
+                <>
+                  Browse by <AccentWord>category</AccentWord>
+                </>
+              ) : (
+                t('landing.catsTitle')
+              )}
             </h2>
           </div>
           <Link
             to="/schemes"
             className="btn-outline-pill min-h-[44px] px-5 inline-flex items-center gap-2 text-sm"
           >
-            <span>View all schemes</span>
+            <span>{t('landing.viewAllSchemes', 'View all schemes')}</span>
             <ArrowRightIcon size={16} />
           </Link>
         </div>
@@ -736,7 +753,6 @@ export const Landing: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-6 gap-5">
           {BROWSE_CATEGORIES.map((cat, idx) => {
             const spanClass = idx < 2 ? 'md:col-span-3' : idx < 5 ? 'md:col-span-2' : 'md:col-span-3';
-            const count = categoryCounts[cat.key] || 0;
             return (
               <Link
                 key={cat.key}
@@ -745,10 +761,8 @@ export const Landing: React.FC = () => {
               >
                 <div className="flex items-start justify-between gap-3">
                   <CategoryIcon kind={cat.key} size={22} withChip />
-                  <span className="text-xs font-bold text-[var(--muted)] tabular-nums px-2.5 py-1 rounded-full bg-[var(--cream)] border border-[var(--line)]">
-                    {catalog.length > 0
-                      ? `${count} ${count === 1 ? 'scheme' : 'schemes'}`
-                      : 'Browse'}
+                  <span className="text-xs font-bold text-[var(--muted)] px-2.5 py-1 rounded-full bg-[var(--cream)] border border-[var(--line)]">
+                    {t('landing.browseCategory', 'Browse')}
                   </span>
                 </div>
 
@@ -776,25 +790,31 @@ export const Landing: React.FC = () => {
       <section className="max-w-[1200px] mx-auto px-4 sm:px-6 pb-14 sm:pb-20">
         <div className="editorial-card p-6 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           <div className="lg:col-span-6 space-y-5">
-            <p className="eyebrow text-[var(--accent-ink)]">Built for Clarity</p>
+            <p className="eyebrow text-[var(--accent-ink)]">{t('landing.clarityEyebrow', 'Built for Clarity')}</p>
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-[var(--navy)] leading-tight">
-              Plain answers, <AccentWord>not</AccentWord> dense guesswork
+              {i18n.language === 'en' ? (
+                <>
+                  Plain answers, <AccentWord>not</AccentWord> dense guesswork
+                </>
+              ) : (
+                t('landing.clarityTitle')
+              )}
             </h2>
             <p className="text-base text-[var(--muted)] leading-relaxed">
-              Every recommendation shows which household conditions line up and highlights any details you still need to confirm directly on the official portal.
+              {t('landing.clarityBody')}
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <Link
                 to="/faq"
                 className="btn-accent-pill px-6 py-3 inline-flex items-center justify-center text-sm"
               >
-                Ask Help & FAQ
+                {t('landing.clarityFaqBtn', 'Ask Help & FAQ')}
               </Link>
               <Link
-                to="/suggest"
+                to="/feedback"
                 className="btn-outline-pill px-6 py-3 inline-flex items-center justify-center text-sm"
               >
-                Suggest a Scheme
+                {t('landing.clarityFeedbackBtn', 'Share Feedback')}
               </Link>
             </div>
           </div>
@@ -846,16 +866,16 @@ export const Landing: React.FC = () => {
       <section className="max-w-[1200px] mx-auto px-4 sm:px-6 pb-14 sm:pb-20 space-y-8">
         <div className="flex flex-wrap items-end justify-between gap-4 border-t border-[var(--line)] pt-10">
           <div className="space-y-2">
-            <p className="eyebrow text-[var(--accent-ink)]">Flagship Support</p>
+            <p className="eyebrow text-[var(--accent-ink)]">{t('landing.flagshipEyebrow', 'Flagship Support')}</p>
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-[var(--navy)]">
-              Popular Welfare Schemes
+              {t('landing.flagshipTitle', 'Popular Welfare Schemes')}
             </h2>
           </div>
           <Link
             to="/schemes"
             className="text-sm font-bold text-[var(--accent-ink)] hover:underline underline-offset-4 inline-flex items-center gap-1.5"
           >
-            <span>View all schemes</span>
+            <span>{t('landing.viewAllSchemes', 'View all schemes')}</span>
             <ArrowRightIcon size={15} />
           </Link>
         </div>
@@ -931,12 +951,18 @@ export const Landing: React.FC = () => {
       {/* 10. Closing Dark Navy CTA with Coral Glow */}
       <section className="cta-editorial-bg text-[var(--cream)] border-t border-[var(--line-dark)] py-16 sm:py-20">
         <div className="max-w-[900px] mx-auto px-4 sm:px-6 text-center space-y-6">
-          <p className="eyebrow text-[var(--accent)]">Free · Private · Clear</p>
+          <p className="eyebrow text-[var(--accent)]">{t('landing.closingEyebrow', 'Free · Private · Clear')}</p>
           <h2 className="font-display text-3xl sm:text-5xl font-bold text-[var(--cream)] leading-tight text-balance">
-            Start finding schemes for your <AccentWord>family</AccentWord> today
+            {i18n.language === 'en' ? (
+              <>
+                Start finding schemes for your <AccentWord>family</AccentWord> today
+              </>
+            ) : (
+              t('landing.closingTitle')
+            )}
           </h2>
           <p className="text-base sm:text-lg text-[var(--muted-dark)] max-w-xl mx-auto">
-            Answer a few non-sensitive questions and keep track of required documents cleanly in one place.
+            {t('landing.closingBody')}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
             <Link

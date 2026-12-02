@@ -5,11 +5,14 @@ import morgan from 'morgan';
 import rateLimit from 'express-rate-limit';
 import dotenv from 'dotenv';
 
+import jwt from 'jsonwebtoken';
 import { connectDB, getStorageMode, isMongoConnected } from './config/db.ts';
 import {
   SchemeModel,
   SchemeMongoModel,
-  UserMongoModel,
+  ensureDemoAccountsInMongo,
+  isSeededDemoEmail,
+  isSeededDemoUserId,
   upsertSeedData,
 } from './models/index.ts';
 import { invalidateSchemeCache } from './services/schemeCache.ts';
@@ -19,8 +22,10 @@ import schemesRouter from './routes/schemes.ts';
 import userActionsRouter from './routes/userActions.ts';
 import adminRouter from './routes/admin.ts';
 import suggestionsRouter from './routes/suggestions.ts';
+import { createChatRouter } from './routes/chat.ts';
 import { errorHandler } from './middleware/errorHandler.ts';
 import { rateLimitKeyGenerator } from './utils/rateLimitKey.ts';
+import { getJwtSecret } from './utils/jwt.ts';
 
 dotenv.config();
 
@@ -29,20 +34,21 @@ let bootstrapSeedPromise: Promise<void> | null = null;
 
 async function bootstrapMongoIfEmpty(): Promise<void> {
   if (!isMongoConnected()) return;
-  const [schemeCount, userCount] = await Promise.all([
-    SchemeMongoModel.estimatedDocumentCount(),
-    UserMongoModel.estimatedDocumentCount(),
-  ]);
-  if (schemeCount === 0 && userCount === 0) {
+  const schemeCount = await SchemeMongoModel.estimatedDocumentCount();
+  if (schemeCount === 0) {
     console.log(
-      '[SchemeSaathi] Connected MongoDB is empty; seeding initial schemes, rules, and accounts...'
+      '[SchemeSaathi] Connected MongoDB has no schemes; seeding initial schemes, rules, and demo accounts...'
     );
     const summary = await upsertSeedData();
     invalidateSchemeCache();
     console.log(
       `[SchemeSaathi] MongoDB initial seed complete: ${summary.schemesUpserted} schemes, ${summary.criteriaUpserted} criteria, ${summary.demoAccountsInserted} accounts.`
     );
+    return;
   }
+
+  // Always guarantee Demo & Admin accounts exist ($setOnInsert only) even if custom users registered first
+  await ensureDemoAccountsInMongo();
 }
 
 export function ensureDBReady(): Promise<void> {
@@ -117,12 +123,44 @@ export function createApp() {
   app.use(morgan('dev'));
   app.use(express.json());
 
-  // Ensure DB connection is ready on serverless cold starts
-  app.use('/api', async (_req, _res, next) => {
+  // AI Chatbot route (resilient even when MongoDB is temporarily offline in preview)
+  app.use('/api/chat', createChatRouter(ensureDBReady));
+
+  // Ensure DB connection is ready on serverless cold starts, with zero-503 fallback
+  // for read-only public catalog/health endpoints and seeded demo/admin accounts
+  app.use('/api', async (req, _res, next) => {
     try {
       await ensureDBReady();
       next();
     } catch (err) {
+      if (
+        req.method === 'GET' &&
+        (req.path === '/health' || req.path === '/schemes' || req.path.startsWith('/schemes/'))
+      ) {
+        next();
+        return;
+      }
+      if (
+        req.method === 'POST' &&
+        req.path === '/auth/login' &&
+        typeof req.body?.email === 'string' &&
+        isSeededDemoEmail(req.body.email)
+      ) {
+        next();
+        return;
+      }
+      const authHeader = req.headers.authorization;
+      if (authHeader && authHeader.startsWith('Bearer ')) {
+        try {
+          const decoded = jwt.verify(authHeader.split(' ')[1], getJwtSecret()) as { id?: string };
+          if (decoded?.id && isSeededDemoUserId(String(decoded.id))) {
+            next();
+            return;
+          }
+        } catch {
+          // Invalid token handled downstream
+        }
+      }
       next(err);
     }
   });
@@ -160,9 +198,15 @@ export function createApp() {
   app.use('/api/auth', authRouter);
   app.use('/api/profile', profileRouter);
   app.use('/api/schemes', schemesRouter);
+  app.use('/api/feedback', suggestionsRouter);
   app.use('/api/suggestions', suggestionsRouter);
   app.use('/api', userActionsRouter);
   app.use('/api/admin', adminRouter);
+
+  // Guarantee JSON 404 responses for unknown /api routes (never return HTML)
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ message: 'API endpoint not found.' });
+  });
 
   app.use(errorHandler);
 

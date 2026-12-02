@@ -7,14 +7,14 @@ import PageHero from '../components/PageHero';
 import { EyeIcon, EyeOffIcon, LoaderIcon } from '../components/Icons';
 
 export const Register: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { register } = useAuth();
   const navigate = useNavigate();
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [preferredLanguage, setPreferredLanguage] = useState<'en' | 'kn' | 'hi'>('en');
+  const [preferredLanguage, setPreferredLanguage] = useState<'en' | 'kn' | 'hi' | 'te'>('en');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -47,11 +47,15 @@ export const Register: React.FC = () => {
     <div className="pb-12 animate-fade-up">
       <PageHero
         compact
-        eyebrow="Free Account"
+        eyebrow={t('authExtra.registerEyebrow', 'Free Account')}
         title={
-          <>
-            Create an <AccentWord>Account</AccentWord>
-          </>
+          i18n.language === 'en' ? (
+            <>
+              Create an <AccentWord>Account</AccentWord>
+            </>
+          ) : (
+            t('auth.registerTitle')
+          )
         }
         subtitle={t('auth.registerSubtitle')}
       />
@@ -61,7 +65,7 @@ export const Register: React.FC = () => {
           {/* Form Card */}
           <div className="lg:col-span-7 editorial-card p-6 sm:p-8 lg:p-10 space-y-6">
             <div className="space-y-1">
-              <p className="eyebrow text-[var(--accent-ink)]">New Household Account</p>
+              <p className="eyebrow text-[var(--accent-ink)]">{t('authExtra.registerCardEyebrow', 'New Household Account')}</p>
               <h2 className="font-display text-2xl sm:text-3xl font-bold text-[var(--navy)] leading-tight">
                 {t('auth.registerTitle')}
               </h2>
@@ -134,17 +138,18 @@ export const Register: React.FC = () => {
 
             <div>
               <label htmlFor="register-language" className="block text-sm font-bold text-[var(--navy)] mb-1.5">
-                Preferred Language for Assistance
+                {t('authExtra.preferredLangLabel', 'Preferred Language for Assistance')}
               </label>
               <select
                 id="register-language"
                 value={preferredLanguage}
-                onChange={(e) => setPreferredLanguage(e.target.value as 'en' | 'kn' | 'hi')}
+                onChange={(e) => setPreferredLanguage(e.target.value as 'en' | 'kn' | 'hi' | 'te')}
                 className="editorial-input w-full px-4 py-2.5 text-base cursor-pointer"
               >
                 <option value="en">English</option>
                 <option value="kn">ಕನ್ನಡ (Kannada)</option>
                 <option value="hi">हिन्दी (Hindi)</option>
+                <option value="te">తెలుగు (Telugu)</option>
               </select>
             </div>
 
@@ -172,12 +177,18 @@ export const Register: React.FC = () => {
         {/* Dark Navy Glow Panel */}
         <aside className="lg:col-span-5 hero-editorial-bg text-[var(--cream)] border border-[var(--line-dark)] rounded-[16px] p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6 shadow-[var(--shadow-float)]">
           <div className="space-y-4">
-            <p className="eyebrow text-[var(--accent)]">Free & Private</p>
+            <p className="eyebrow text-[var(--accent)]">{t('authExtra.asideRegisterEyebrow', 'Free & Private')}</p>
             <h2 className="font-display text-3xl font-bold text-[var(--cream)] leading-tight">
-              Why create a <AccentWord>SchemeSaathi</AccentWord> account?
+              {i18n.language === 'en' ? (
+                <>
+                  Why create a <AccentWord>SchemeSaathi</AccentWord> account?
+                </>
+              ) : (
+                t('auth.registerTitle')
+              )}
             </h2>
             <p className="text-sm text-[var(--muted-dark)] leading-relaxed">
-              Your account stores basic non-sensitive household details so you can quickly review relevant schemes and document checklists.
+              {t('authExtra.asideRegisterDesc')}
             </p>
             <ul className="space-y-3.5 pt-4 border-t border-[var(--line-dark)] text-sm text-[var(--muted-dark)]">
               <li className="flex items-start gap-2.5">
@@ -190,7 +201,7 @@ export const Register: React.FC = () => {
               </li>
               <li className="flex items-start gap-2.5">
                 <span className="font-display font-bold text-[var(--accent)] tabular-nums">03.</span>
-                <span>Switch freely between English, Kannada, and Hindi at any time.</span>
+                <span>Switch freely between English, Kannada, Hindi, and Telugu at any time.</span>
               </li>
             </ul>
           </div>

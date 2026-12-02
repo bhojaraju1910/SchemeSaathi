@@ -30,7 +30,7 @@ const TITLE_MAX = 100;
 const DETAILS_MAX = 1000;
 
 export const Suggest: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const [searchParams] = useSearchParams();
   const location = useLocation();
@@ -161,13 +161,13 @@ export const Suggest: React.FC = () => {
         ...(user?.id ? { userId: user.id } : {}),
       };
 
-      const res = await api.post('/suggestions', payload);
+      const res = await api.post('/feedback', payload);
       setSuccessMsg(res.data?.message || t('suggestPage.successMsg'));
       resetForm();
     } catch (err: any) {
       const msg =
         err?.response?.data?.message ||
-        'Could not send your suggestion right now. Please check your entries and try again.';
+        'Could not send your feedback right now. Please check your entries and try again.';
       setError(msg);
       if (err?.response?.data?.errors) {
         setFieldErrors(err.response.data.errors);
@@ -180,11 +180,15 @@ export const Suggest: React.FC = () => {
   return (
     <div className="pb-12 animate-fade-up">
       <PageHero
-        eyebrow="Community Input"
+        eyebrow={t('feedbackExtra.heroEyebrow', 'Community Feedback')}
         title={
-          <>
-            Help Us <AccentWord>Improve</AccentWord> SchemeSaathi
-          </>
+          i18n.language === 'en' ? (
+            <>
+              Share <AccentWord>Feedback</AccentWord> & Ideas
+            </>
+          ) : (
+            t('suggestPage.title')
+          )
         }
         subtitle={t('suggestPage.subtitle')}
       />
@@ -193,7 +197,9 @@ export const Suggest: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-8 editorial-card p-6 sm:p-8 space-y-6">
             <div className="pb-4 border-b border-[var(--line)] space-y-1">
-              <p className="eyebrow text-[var(--accent-ink)]">01 · Suggestion Form</p>
+              <p className="eyebrow text-[var(--accent-ink)]">
+                {t('feedbackExtra.formEyebrow', '01 · Feedback Form')}
+              </p>
               <h2 className="font-display text-xl sm:text-2xl font-bold text-[var(--navy)] leading-tight">
                 {t('suggestPage.title')}
               </h2>
@@ -488,24 +494,32 @@ export const Suggest: React.FC = () => {
         <aside className="lg:col-span-4 lg:sticky lg:top-24 hero-editorial-bg text-[var(--cream)] border border-[var(--line-dark)] rounded-[16px] p-6 sm:p-7 space-y-5 shadow-[var(--shadow-float)]">
           <div className="flex items-center gap-2.5 text-[var(--accent)]">
             <MessageIcon size={18} />
-            <span className="eyebrow">Community Review</span>
+            <span className="eyebrow">{t('feedbackExtra.asideEyebrow', 'Community Review')}</span>
           </div>
 
           <h2 className="font-display text-2xl font-bold text-[var(--cream)] leading-snug">
-            How your <AccentWord>suggestions</AccentWord> help families
+            {i18n.language === 'en' ? (
+              <>
+                How your <AccentWord>feedback</AccentWord> helps families
+              </>
+            ) : (
+              t('feedbackExtra.asideTitle')
+            )}
           </h2>
 
           <p className="text-sm text-[var(--muted-dark)] leading-relaxed">
-            Every submitted scheme link or feature idea is reviewed by our editorial team and checked against official government notifications.
+            {t('feedbackExtra.asideDesc')}
           </p>
 
           <div className="pt-4 border-t border-[var(--line-dark)] space-y-2 text-sm text-[var(--muted-dark)]">
-            <p className="font-bold text-[var(--cream)]">Have a general question?</p>
+            <p className="font-bold text-[var(--cream)]">
+              {t('feedbackExtra.asideQuestion', 'Have a quick question?')}
+            </p>
             <Link
               to="/faq"
               className="inline-block text-[var(--accent)] hover:underline underline-offset-4 font-bold"
             >
-              Visit SchemeSaathi Help & FAQ
+              {t('feedbackExtra.asideLink', 'Visit SchemeSaathi Help & FAQ')}
             </Link>
           </div>
         </aside>

@@ -9,7 +9,7 @@ interface AccentWordProps {
 export const AccentWord: React.FC<AccentWordProps> = ({ children, className = '' }) => {
   const { i18n } = useTranslation();
   const lang = i18n.language || 'en';
-  const isNonLatin = lang === 'kn' || lang === 'hi';
+  const isNonLatin = lang === 'kn' || lang === 'hi' || lang === 'te';
 
   if (isNonLatin) {
     return (

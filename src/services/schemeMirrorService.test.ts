@@ -8,22 +8,27 @@ import {
   matchHardcodedSchemes,
 } from './schemeMirrorService';
 
-test('HARDCODED_SCHEMES contains exact 60 Karnataka (30) and Central (30) unverified non-sample schemes with unique slugs', () => {
-  assert.equal(HARDCODED_SCHEMES.length, 60);
+test('HARDCODED_SCHEMES contains exact 84 Karnataka (36), Andhra Pradesh (12), and Central (36) unverified non-sample schemes with unique slugs and Telugu translations', () => {
+  assert.equal(HARDCODED_SCHEMES.length, 84);
 
   const stateSchemes = HARDCODED_SCHEMES.filter((s) => s.level === 'state');
+  const kaSchemes = HARDCODED_SCHEMES.filter((s) => s.state === 'Karnataka');
+  const apSchemes = HARDCODED_SCHEMES.filter((s) => s.state === 'Andhra Pradesh');
   const centralSchemes = HARDCODED_SCHEMES.filter((s) => s.level === 'central');
 
-  assert.equal(stateSchemes.length, 30);
-  assert.equal(centralSchemes.length, 30);
+  assert.equal(stateSchemes.length, 48);
+  assert.equal(kaSchemes.length, 36);
+  assert.equal(apSchemes.length, 12);
+  assert.equal(centralSchemes.length, 36);
   assert.ok(HARDCODED_SCHEMES.every((s) => s.isSample === false));
   assert.ok(HARDCODED_SCHEMES.every((s) => s.verified === false && s.lastVerified === null));
+  assert.ok(HARDCODED_SCHEMES.every((s) => Boolean(s.translations?.te?.title)));
 
   const slugs = new Set(HARDCODED_SCHEMES.map((s) => s.slug));
-  assert.equal(slugs.size, 60);
+  assert.equal(slugs.size, 84);
 });
 
-test('queryHardcodedSchemes mirrors search and pagination (limit=12 across 60 schemes)', () => {
+test('queryHardcodedSchemes mirrors search and pagination (limit=12 across 84 schemes)', () => {
   const res = queryHardcodedSchemes({ q: 'Gruha', page: 1, limit: 12 }, HARDCODED_SCHEMES);
   assert.equal(res.total, 2);
   assert.equal(res.schemes.length, 2);
@@ -33,22 +38,30 @@ test('queryHardcodedSchemes mirrors search and pagination (limit=12 across 60 sc
   );
 
   const page1 = queryHardcodedSchemes({ page: 1, limit: 12 }, HARDCODED_SCHEMES);
-  assert.equal(page1.total, 60);
-  assert.equal(page1.totalPages, 5);
+  assert.equal(page1.total, 84);
+  assert.equal(page1.totalPages, 7);
   assert.equal(page1.schemes.length, 12);
 
-  const page5 = queryHardcodedSchemes({ page: 5, limit: 12 }, HARDCODED_SCHEMES);
-  assert.equal(page5.schemes.length, 12);
+  const page7 = queryHardcodedSchemes({ page: 7, limit: 12 }, HARDCODED_SCHEMES);
+  assert.equal(page7.schemes.length, 12);
 });
 
-test('queryHardcodedSchemes filters by category, level, and state', () => {
+test('queryHardcodedSchemes filters by category, level, Andhra Pradesh state, and Telugu titles', () => {
   const agri = queryHardcodedSchemes({ category: 'agriculture', level: 'central', limit: 30 }, HARDCODED_SCHEMES);
   assert.ok(agri.total >= 2);
   assert.ok(agri.schemes.every((s) => s.category === 'agriculture' && s.level === 'central'));
 
-  const maharashtra = queryHardcodedSchemes({ state: 'Maharashtra', limit: 40 }, HARDCODED_SCHEMES);
-  assert.equal(maharashtra.total, 30);
+  const maharashtra = queryHardcodedSchemes({ state: 'Maharashtra', limit: 50 }, HARDCODED_SCHEMES);
+  assert.equal(maharashtra.total, 36);
   assert.ok(maharashtra.schemes.every((s) => s.state === 'All'));
+
+  const ap = queryHardcodedSchemes({ state: 'Andhra Pradesh', limit: 60 }, HARDCODED_SCHEMES);
+  assert.equal(ap.total, 48);
+  assert.ok(ap.schemes.some((s) => s.state === 'Andhra Pradesh'));
+
+  const apTeluguSearch = queryHardcodedSchemes({ q: 'తల్లికి వందనం', limit: 12 }, HARDCODED_SCHEMES);
+  assert.equal(apTeluguSearch.total, 1);
+  assert.equal(apTeluguSearch.schemes[0]._id, 'ap-001');
 });
 
 test('getHardcodedSchemeById returns scheme details and plain-language criteria', () => {

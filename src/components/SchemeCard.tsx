@@ -45,6 +45,7 @@ export interface SchemeData {
   translations?: {
     kn?: { title?: string; shortDescription?: string; benefits?: string[] };
     hi?: { title?: string; shortDescription?: string; benefits?: string[] };
+    te?: { title?: string; shortDescription?: string; benefits?: string[] };
   };
 }
 
@@ -73,7 +74,9 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
   const [saveLoading, setSaveLoading] = useState(false);
 
   const compared = isCompared(scheme._id);
-  const currentLang = i18n.language as 'en' | 'kn' | 'hi';
+  const currentLang = (['en', 'kn', 'hi', 'te'].includes(i18n.language)
+    ? i18n.language
+    : 'en') as 'en' | 'kn' | 'hi' | 'te';
   const hasTranslation =
     currentLang !== 'en' &&
     scheme.translations &&

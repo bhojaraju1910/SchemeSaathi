@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Noto Sans", system-ui, -apple-system, sans-serif;
-  --font-display: "Bricolage Grotesque", "Noto Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "Noto Sans", "Noto Sans Kannada", "Noto Sans Devanagari", "Noto Sans Telugu", system-ui, -apple-system, sans-serif;
+  --font-display: "Bricolage Grotesque", "Noto Sans", "Noto Sans Kannada", "Noto Sans Devanagari", "Noto Sans Telugu", system-ui, -apple-system, sans-serif;
   --font-serif-accent: "Instrument Serif", Georgia, serif;
 }
 
@@ -52,9 +52,9 @@
     --sdg-16: #175C85;
 
     /* Font Stacks */
-    --font-display: "Bricolage Grotesque", "Noto Sans", system-ui, -apple-system, sans-serif;
+    --font-display: "Bricolage Grotesque", "Noto Sans", "Noto Sans Kannada", "Noto Sans Devanagari", "Noto Sans Telugu", system-ui, -apple-system, sans-serif;
     --font-serif-accent: "Instrument Serif", Georgia, serif;
-    --font-sans: "Noto Sans", system-ui, -apple-system, sans-serif;
+    --font-sans: "Noto Sans", "Noto Sans Kannada", "Noto Sans Devanagari", "Noto Sans Telugu", system-ui, -apple-system, sans-serif;
 
     /* Subtle Editorial Shadows (no glowing shadows, no backdrop-filter) */
     --shadow-paper: 0 2px 6px rgba(20, 33, 61, 0.04), 0 10px 24px -12px rgba(20, 33, 61, 0.09);
@@ -75,8 +75,35 @@
   }
 
   :root[lang="kn"] body,
-  :root[lang="hi"] body {
-    line-height: 1.7;
+  :root[lang="hi"] body,
+  :root[lang="te"] body {
+    line-height: 1.72;
+  }
+
+  :root[lang="kn"] h1,
+  :root[lang="kn"] h2,
+  :root[lang="kn"] h3,
+  :root[lang="kn"] h4,
+  :root[lang="kn"] .font-display,
+  :root[lang="hi"] h1,
+  :root[lang="hi"] h2,
+  :root[lang="hi"] h3,
+  :root[lang="hi"] h4,
+  :root[lang="hi"] .font-display,
+  :root[lang="te"] h1,
+  :root[lang="te"] h2,
+  :root[lang="te"] h3,
+  :root[lang="te"] h4,
+  :root[lang="te"] .font-display {
+    letter-spacing: -0.005em;
+    line-height: 1.28;
+  }
+
+  :root[lang="kn"] .eyebrow,
+  :root[lang="hi"] .eyebrow,
+  :root[lang="te"] .eyebrow {
+    letter-spacing: 0.04em;
+    text-transform: none;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -154,15 +181,10 @@
   );
 }
 
-/* Highlight strip for non-Latin italic-accent fallback (kn / hi) */
+/* Clean coral underline for non-Latin script accents (kn / hi) without colliding with matras */
 .accent-highlight-script {
-  background: linear-gradient(
-    to top,
-    rgba(255, 107, 61, 0.35) 35%,
-    transparent 35%
-  );
-  padding: 0 0.14em;
-  border-radius: 3px;
+  border-bottom: 3px solid var(--accent);
+  padding-bottom: 0.08em;
 }
 
 /* Outlined step numerals 01 / 02 / 03 */
@@ -440,6 +462,7 @@
   .announcement-bar,
   .compare-tray,
   .mobile-sticky-bar,
+  .ai-chatbot-widget,
   .no-print {
     display: none !important;
   }

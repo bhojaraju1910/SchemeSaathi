@@ -7,7 +7,7 @@ import PageHero from '../components/PageHero';
 import { EyeIcon, EyeOffIcon, LoaderIcon } from '../components/Icons';
 
 export const Login: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -76,11 +76,15 @@ export const Login: React.FC = () => {
     <div className="pb-12 animate-fade-up">
       <PageHero
         compact
-        eyebrow="Account Access"
+        eyebrow={t('authExtra.loginEyebrow', 'Account Access')}
         title={
-          <>
-            Welcome <AccentWord>Back</AccentWord>
-          </>
+          i18n.language === 'en' ? (
+            <>
+              Welcome <AccentWord>Back</AccentWord>
+            </>
+          ) : (
+            t('auth.loginTitle')
+          )
         }
         subtitle={t('auth.loginSubtitle')}
       />
@@ -90,7 +94,7 @@ export const Login: React.FC = () => {
           {/* Form Card */}
           <div className="lg:col-span-7 editorial-card p-6 sm:p-8 lg:p-10 space-y-6">
             <div className="space-y-1">
-              <p className="eyebrow text-[var(--accent-ink)]">Member Sign-In</p>
+              <p className="eyebrow text-[var(--accent-ink)]">{t('authExtra.loginCardEyebrow', 'Member Sign-In')}</p>
               <h2 className="font-display text-2xl sm:text-3xl font-bold text-[var(--navy)] leading-tight">
                 {t('auth.loginTitle')}
               </h2>
@@ -158,7 +162,7 @@ export const Login: React.FC = () => {
 
           {/* Demo Fast Login Buttons */}
           <div className="pt-5 border-t border-[var(--line)] space-y-3">
-            <p className="eyebrow text-[var(--muted)]">Demo Review Access</p>
+            <p className="eyebrow text-[var(--muted)]">{t('authExtra.demoEyebrow', 'Demo Review Access')}</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button
                 type="button"
@@ -193,12 +197,18 @@ export const Login: React.FC = () => {
         {/* Dark Navy Glow Panel */}
         <aside className="lg:col-span-5 hero-editorial-bg text-[var(--cream)] border border-[var(--line-dark)] rounded-[16px] p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6 shadow-[var(--shadow-float)]">
           <div className="space-y-4">
-            <p className="eyebrow text-[var(--accent)]">Family-First Public Guide</p>
+            <p className="eyebrow text-[var(--accent)]">{t('authExtra.asideLoginEyebrow', 'Family-First Public Guide')}</p>
             <h2 className="font-display text-3xl font-bold text-[var(--cream)] leading-tight">
-              Find schemes built for your <AccentWord>household</AccentWord>
+              {i18n.language === 'en' ? (
+                <>
+                  Find schemes built for your <AccentWord>household</AccentWord>
+                </>
+              ) : (
+                t('hero.title')
+              )}
             </h2>
             <p className="text-sm text-[var(--muted-dark)] leading-relaxed">
-              Sign in to save your family profile, inspect plain-language eligibility checks, and prepare required document checklists.
+              {t('authExtra.asideLoginDesc')}
             </p>
             <ul className="space-y-3.5 pt-4 border-t border-[var(--line-dark)] text-sm text-[var(--muted-dark)]">
               <li className="flex items-start gap-2.5">
@@ -207,7 +217,7 @@ export const Login: React.FC = () => {
               </li>
               <li className="flex items-start gap-2.5">
                 <span className="font-display font-bold text-[var(--accent)] tabular-nums">02.</span>
-                <span>Clear guidance in English, ಕನ್ನಡ (Kannada), and हिन्दी (Hindi).</span>
+                <span>Clear guidance in English, ಕನ್ನಡ (Kannada), हिन्दी (Hindi), and తెలుగు (Telugu).</span>
               </li>
               <li className="flex items-start gap-2.5">
                 <span className="font-display font-bold text-[var(--accent)] tabular-nums">03.</span>

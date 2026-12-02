@@ -148,10 +148,10 @@ export const AdminSchemes: React.FC = () => {
             </Link>
 
             <Link
-              to="/admin/suggestions"
+              to="/admin/feedback"
               className="btn-outline-dark-pill px-5 py-2.5 inline-flex items-center justify-center text-sm"
             >
-              Community Suggestions
+              Community Feedback
             </Link>
 
             <Link

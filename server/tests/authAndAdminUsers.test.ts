@@ -128,3 +128,76 @@ test('auth register, login validation, and admin user listing/deletion endpoints
     server.close();
   }
 });
+
+test('when MongoDB is disconnected in production, public catalog and demo session succeed without 503 while non-demo registration honestly returns 503', async () => {
+  const prevEnv = process.env.NODE_ENV;
+  process.env.NODE_ENV = 'production';
+  inMemoryDB.users.clear();
+  inMemoryDB.profiles.clear();
+  inMemoryDB.schemes.clear();
+  inMemoryDB.criteria.clear();
+
+  const app = createApp();
+  const server = app.listen(0);
+
+  try {
+    const addr = server.address();
+    assert.ok(addr && typeof addr === 'object');
+    const base = `http://127.0.0.1:${addr.port}/api`;
+
+    const quickRes = await fetch(`${base}/schemes/quick-catalog`);
+    assert.equal(quickRes.status, 200);
+    const quickJson = (await quickRes.json()) as any;
+    assert.equal(quickJson.schemes.length, 84);
+
+    const apRes = await fetch(`${base}/schemes?state=Andhra+Pradesh&limit=60`);
+    assert.equal(apRes.status, 200);
+    const apJson = (await apRes.json()) as any;
+    assert.equal(apJson.total, 48);
+
+    const demoLoginRes = await fetch(`${base}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: 'demo@schemesaathi.test',
+        password: 'Demo@123',
+      }),
+    });
+    assert.equal(demoLoginRes.status, 200);
+    const demoJson = (await demoLoginRes.json()) as any;
+    assert.ok(demoJson.token);
+    assert.equal(demoJson.user.id, 'user_demo');
+
+    const profileRes = await fetch(`${base}/profile`, {
+      headers: { Authorization: `Bearer ${demoJson.token}` },
+    });
+    assert.equal(profileRes.status, 200);
+
+    const matchRes = await fetch(`${base}/match`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${demoJson.token}`,
+      },
+      body: JSON.stringify({}),
+    });
+    assert.equal(matchRes.status, 200);
+    const matchJson = (await matchRes.json()) as any;
+    assert.ok(Array.isArray(matchJson) && matchJson.length > 0);
+
+    const regRes = await fetch(`${base}/auth/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: 'Real User',
+        email: 'realuser@example.com',
+        password: 'Password@123',
+        preferredLanguage: 'te',
+      }),
+    });
+    assert.equal(regRes.status, 503);
+  } finally {
+    process.env.NODE_ENV = prevEnv;
+    server.close();
+  }
+});

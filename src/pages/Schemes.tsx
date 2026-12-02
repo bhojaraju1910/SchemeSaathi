@@ -69,7 +69,6 @@ export const Schemes: React.FC = () => {
   const initialCache = readSessionCache<CachedPagePayload>(cacheKey);
 
   const [schemes, setSchemes] = useState<SchemeData[]>(() => initialCache?.data?.schemes || []);
-  const [total, setTotal] = useState<number>(() => initialCache?.data?.total || 0);
   const [page, setPage] = useState<number>(() => initialCache?.data?.page || pageParam);
   const [totalPages, setTotalPages] = useState<number>(() => initialCache?.data?.totalPages || 1);
   const [loading, setLoading] = useState<boolean>(() => !initialCache?.data);
@@ -101,7 +100,6 @@ export const Schemes: React.FC = () => {
     const cached = readSessionCache<CachedPagePayload>(cacheKey);
     if (cached?.data) {
       setSchemes(cached.data.schemes);
-      setTotal(cached.data.total);
       setPage(cached.data.page);
       setTotalPages(cached.data.totalPages);
       registerSchemes(cached.data.schemes);
@@ -116,7 +114,6 @@ export const Schemes: React.FC = () => {
       const list = mirrored.schemes as unknown as SchemeData[];
       setSchemes(list);
       registerSchemes(list);
-      setTotal(mirrored.total);
       setPage(mirrored.page);
       setTotalPages(mirrored.totalPages);
       setIsFallback(true);
@@ -145,7 +142,6 @@ export const Schemes: React.FC = () => {
         };
         setSchemes(payload.schemes);
         registerSchemes(payload.schemes);
-        setTotal(payload.total);
         setPage(payload.page);
         setTotalPages(payload.totalPages);
         writeSessionCache(cacheKey, payload);
@@ -345,7 +341,7 @@ export const Schemes: React.FC = () => {
         subtitle={
           loading
             ? 'Loading welfare directory...'
-            : t('schemesPage.foundCount', { count: total })
+            : t('schemesPage.foundCount')
         }
         actions={
           <button
@@ -405,12 +401,12 @@ export const Schemes: React.FC = () => {
             )}
 
             <div className="editorial-card p-5 flex flex-wrap items-center justify-between gap-4 text-sm text-[var(--muted)]">
-              <span>Missing a scheme or need an update?</span>
+              <span>{t('schemesPage.missingPrompt', 'Missing a scheme or need an update?')}</span>
               <Link
-                to="/suggest"
+                to="/feedback"
                 className="text-[var(--accent-ink)] font-bold hover:underline underline-offset-4"
               >
-                Suggest a scheme
+                {t('schemesPage.sendFeedbackLink', 'Share feedback or suggest a scheme')}
               </Link>
             </div>
 
