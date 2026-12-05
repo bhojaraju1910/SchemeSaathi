@@ -245,11 +245,19 @@ export const Navbar: React.FC = () => {
         {/* Mobile / Tablet Drawer */}
         {mobileMenuOpen && (
           <div className="xl:hidden bg-[var(--paper)] border-t border-[var(--line)] px-4 py-4 space-y-2 shadow-[var(--shadow-paper)] max-h-[82vh] overflow-y-auto">
-            <div className="flex items-center justify-between gap-3 pb-3 mb-2 border-b border-[var(--line)]">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
-                {t('textSize.label')}
-              </span>
-              {renderTextSizeToggle(true)}
+            <div className="space-y-3 pb-3 mb-2 border-b border-[var(--line)]">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-xs font-semibold tracking-wide text-[var(--muted)]">
+                  {t('textSize.label')}
+                </span>
+                {renderTextSizeToggle(true)}
+              </div>
+              <div className="space-y-1.5">
+                <span className="block text-xs font-semibold tracking-wide text-[var(--muted)]">
+                  {t('languageSelector.menuHeading', 'Choose display language')}
+                </span>
+                <LanguageSelector variant="grid" onSelect={() => setMobileMenuOpen(false)} />
+              </div>
             </div>
 
             <Link

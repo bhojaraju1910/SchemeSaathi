@@ -1,15 +1,15 @@
 # SchemeSaathi — Comprehensive Technical & DBMS Documentation
 
-> **Document Purpose:** Primary technical reference extracted directly from the existing **SchemeSaathi** codebase for a Database Management Systems (DBMS) academic report, presentation, and viva preparation.  
-> **Verification Baseline:** Generated exclusively from static inspection of the repository source files, runtime collection inspection (`mongoose` model metadata), automated test execution (`npm test`: 38/38 subtests passed against the in-memory datastore), and read-only HTTP checks (`GET /api/health`) on `2026-11-28`.
+> **Document Purpose:** Primary technical reference extracted from the **SchemeSaathi** codebase for a Database Management Systems (DBMS) academic report, presentation, and viva preparation.  
+> **Confidentiality Notice:** All live deployment URLs, account credentials, connection strings, API keys, and hosting-specific secrets have been redacted or replaced with placeholders safe for public repositories.
 
 ---
 
 ## 1. Project Overview
 
 ### 1.1 Project Name and Purpose
-- **Project Name:** **SchemeSaathi** (`schemesaathi` in `package.json`; localized as ಸ್ಕೀಮ್‌ಸಾಥಿ / स्कीमसाथी)
-- **Purpose:** A privacy-first Indian government social-protection and welfare scheme discovery web application that helps households identify potentially relevant Central and Karnataka State schemes using transparent, deterministic eligibility rules, with plain-language explanations in **English (`en`)**, **Kannada (`kn`)**, and **Hindi (`hi`)**.
+- **Project Name:** **SchemeSaathi** (`schemesaathi` in `package.json`; localized as ಸ್ಕೀಮ್‌ಸಾಥಿ / स्कीमसाथी / స్కీమ్‌సాథీ)
+- **Purpose:** A privacy-first Indian government social-protection and welfare scheme discovery web application that helps households identify potentially relevant Central, Karnataka, and Andhra Pradesh State schemes using transparent, deterministic eligibility rules, with plain-language explanations in **English (`en`)**, **Kannada (`kn`)**, **Hindi (`hi`)**, and **Telugu (`te`)**.
 
 ### 1.2 Problem Statement and Objectives
 - **Problem Statement:** Citizens—particularly low-income households, senior citizens, students, farmers, women, and persons with disabilities—struggle to navigate fragmented Central and State welfare portals, opaque eligibility rules, and language barriers, while many third-party aggregators demand sensitive identifiers (Aadhaar numbers, PAN, bank details, or phone numbers).
@@ -30,7 +30,7 @@ Based on `src/App.tsx` and `src/pages/*`:
   - **FAQ (`/faq`):** Keyword-scored local FAQ matching (`matchFaq` in `src/data/faqs.ts`).
   - **Community Suggestions (`/suggest`):** Rate-limited public form to suggest missing schemes, features, or feedback (`POST /api/suggestions`).
 - **Authenticated Citizen Features (`/login`, `/register`, `/profile`, `/recommendations`, `/saved`, `/dashboard`):**
-  - Account registration and JWT sign-in (`/register`, `/login`), including one-click Demo User (`demo@schemesaathi.test`) and Admin Demo (`admin@schemesaathi.test`) buttons.
+  - Account registration and JWT sign-in (`/register`, `/login`), including one-click Demo User and Admin Demo review controls (credentials redacted from documentation).
   - Household profile management (`/profile`) with live match preview.
   - Personalized eligibility recommendations (`/recommendations`) and personal metrics dashboard (`/dashboard`).
   - Bookmarked scheme shortlist and official portal application status tracking (`/saved`: `clicked`, `applied`, `not_applied`).
@@ -85,7 +85,7 @@ The application uses a **three-tier MERN-style architecture** (`React SPA -> Exp
 
 ### 2.1 Database Name, Hosting Type, and Connection Configuration
 - **Database Name:** Not hardcoded in `server/src/config/db.ts`. `mongoose.connect(uri, ...)` uses the database name embedded in the connection string path (e.g., `mongodb+srv://...mongodb.net/<dbName>?...`). If no `<dbName>` path is included in the URI, Mongoose defaults to MongoDB's **`test`** database. *(Exact live Atlas database name could not be inspected directly from sandbox code because secrets are injected outside the repository; see Section 15).*
-- **Hosting Type:** **MongoDB Atlas** (`mongodb+srv://...`) in deployed environments (verified via live `GET https://scheme-saathi-henna-chi.vercel.app/api/health` returning `{"storageMode":"mongodb","schemeCount":60,"verifiedCount":0}` on `2026-11-28`).
+- **Hosting Type:** **MongoDB Atlas** (`mongodb+srv://...`) in deployed environments (exact cluster URI and host details injected privately via server environment variables).
   - **Development-Only Memory Fallback:** When `NODE_ENV !== 'production'` and no MongoDB URI environment variable is set, `connectDB()` switches `storageMode` to `'memory'` (`Map` structures in `server/src/models/index.ts` and `Suggestion.ts`). In `NODE_ENV === 'production'`, a missing or unreachable URI throws `DatabaseUnavailableError` (`HTTP 503`).
 - **Connection Implementation (`server/src/config/db.ts` & `server/src/app.ts`):**
   - `getMongoUriFromEnv()` checks environment variables in order: `MONGODB_URI`, `MONGO_URI`, `MONGODB_URL`, `MONGO_URL`, and `DATABASE_URL` (only if matching `^mongodb(\+srv)?:\/\/`), trimming whitespace and stripping accidental surrounding quotes.
@@ -93,7 +93,7 @@ The application uses a **three-tier MERN-style architecture** (`React SPA -> Exp
   - Connection options passed to `mongoose.connect(uri, options)`:
     - `serverSelectionTimeoutMS: 5000` (5-second timeout)
     - `maxPoolSize: 10` (up to 10 pooled connections per server instance)
-  - Auto-bootstrap (`bootstrapMongoIfEmpty()` in `server/src/app.ts`): When MongoDB connects and **both** `SchemeMongoModel.estimatedDocumentCount() === 0` **and** `UserMongoModel.estimatedDocumentCount() === 0`, it automatically executes `upsertSeedData()` to insert the 60 canonical schemes (`server/src/seed/schemes.json`), their criteria rules, and the 2 starter accounts (`admin@schemesaathi.test`, `demo@schemesaathi.test`).
+  - Auto-bootstrap (`bootstrapMongoIfEmpty()` in `server/src/app.ts`): When MongoDB connects and **both** `SchemeMongoModel.estimatedDocumentCount() === 0` **and** `UserMongoModel.estimatedDocumentCount() === 0`, it automatically executes `upsertSeedData()` to insert the canonical scheme catalog (`server/src/seed/schemes.json`), their criteria rules, and starter review accounts.
 
 ### 2.2 Collections Summary
 Mongoose registers **7 models**, creating **7 MongoDB collections** (verified programmatically via `Model.collection.name`):
@@ -140,7 +140,7 @@ Mongoose registers **7 models**, creating **7 MongoDB collections** (verified pr
 {
   "_id": "6b067670cc302ed9872d97f9",
   "name": "Ramesh Kumar",
-  "email": "demo@schemesaathi.test",
+  "email": "citizen@example.com",
   "passwordHash": "$2b$10$exampleBcryptHashValueForDocumentationOnly...",
   "role": "user",
   "preferredLanguage": "en",
@@ -548,7 +548,7 @@ erDiagram
 | `savedschemes` | Idempotent bookmark creation | `SavedSchemeMongoModel.findOneAndUpdate({ userId, schemeId }, { $setOnInsert: { userId, schemeId, savedAt } }, { upsert: true, new: true }).lean()` | `SavedSchemeModel.create` <- `routes/userActions.ts` | Prevents race-condition duplicate errors |
 | `applications` | Update or insert application status | `ApplicationMongoModel.findOneAndUpdate({ userId, schemeId }, { $set: { status }, $setOnInsert: { linkClickedAt, userId, schemeId } }, { upsert: true, new: true }).lean()` | `ApplicationModel.findOneAndUpdate` <- `routes/userActions.ts` | Updates status (`clicked`/`applied`/`not_applied`) |
 | `suggestions` | Admin updates triage status | `Suggestion.findByIdAndUpdate(id, { status }, { new: true }).lean()` | `SuggestionModel.updateStatus` <- `routes/admin.ts` | Sets `status` to `new`/`planned`/`done`/`rejected` |
-| `schemes`, `eligibilitycriterias`, `users`, `profiles`, `savedschemes` | Idempotent CLI/bootstrap seeding | `SchemeMongoModel.bulkWrite(updateOne ... upsert: true)`, `CriteriaMongoModel.bulkWrite(...)`, `UserMongoModel.updateOne({ email }, { $setOnInsert }, { upsert: true })`, `ProfileMongoModel.updateOne(...)`, `SavedSchemeMongoModel.updateOne(...)` | `upsertSeedData` (`server/src/models/index.ts`) | Upserts 60 schemes & rules by `slug`/`schemeId` while preserving existing user data via `$setOnInsert` |
+| `schemes`, `eligibilitycriterias`, `users`, `profiles`, `savedschemes` | Idempotent CLI/bootstrap seeding | `SchemeMongoModel.bulkWrite(updateOne ... upsert: true)`, `CriteriaMongoModel.bulkWrite(...)`, `UserMongoModel.updateOne({ email }, { $setOnInsert }, { upsert: true })`, `ProfileMongoModel.updateOne(...)`, `SavedSchemeMongoModel.updateOne(...)` | `upsertSeedData` (`server/src/models/index.ts`) | Upserts schemes & rules by `slug`/`schemeId` while preserving existing user data via `$setOnInsert` |
 
 ### 5.4 DELETE Operations
 
@@ -630,7 +630,7 @@ All endpoints are served under `/api/*` using JSON (`Content-Type: application/j
   // Response (200 OK, Cache-Control: no-store)
   {
     "users": [
-      { "_id": "6b06766fcc302ed9872d97f8", "name": "Administrator", "email": "admin@schemesaathi.test", "role": "admin", "preferredLanguage": "en", "createdAt": "2026-11-25T05:47:27.000Z" }
+      { "_id": "6b06766fcc302ed9872d97f8", "name": "Administrator", "email": "<admin-email-redacted>", "role": "admin", "preferredLanguage": "en", "createdAt": "2026-11-25T05:47:27.000Z" }
     ],
     "total": 1
   }
@@ -644,16 +644,16 @@ All endpoints are served under `/api/*` using JSON (`Content-Type: application/j
 
 | Variable Name | Service / Role | Where Used | Public vs. Secret | Status in Workspace / Deployment |
 | :--- | :--- | :--- | :--- | :--- |
-| `MONGODB_URI` | MongoDB Atlas connection string | `server/src/config/db.ts` (`getMongoUriFromEnv`) | **Secret** (Server-only) | Configured in Vercel & AI Studio Secrets (placeholder `""` in `.env.example`; not present in agent shell `env`). |
+| `MONGODB_URI` | MongoDB Atlas connection string | `server/src/config/db.ts` (`getMongoUriFromEnv`) | **Secret** (Server-only) | Configured privately in deployment secrets (placeholder `""` in `.env.example`; never committed to Git). |
 | `MONGO_URI`, `MONGODB_URL`, `MONGO_URL`, `DATABASE_URL` | Fallback aliases for MongoDB connection string | `server/src/config/db.ts` | **Secret** (Server-only) | Optional aliases; `DATABASE_URL` accepted only if starting with `mongodb://` or `mongodb+srv://`. |
-| `JWT_SECRET` | HMAC-SHA256 signing key for auth JWTs | `server/src/utils/jwt.ts` (`getJwtSecret`) | **Secret** (Server-only) | Placeholder in `.env.example`; falls back to `crypto.randomBytes(32)` per process if unset. **Unverified in Vercel/Cloud secrets.** |
-| `PORT` | HTTP listening port | `server.ts` | Non-secret config | Defaults to `3000` (AI Studio dev runs on `3000`; shell env shows `PORT=8080`). |
-| `NODE_ENV` | Runtime mode (`development` \| `production`) | `server.ts`, `config/db.ts`, `models/index.ts`, `models/Suggestion.ts` | Non-secret config | `development` in AI Studio dev; `production` in `npm run start` / Vercel. |
-| `CLIENT_URL` | Allowed CORS frontend origin | `server/src/app.ts` | Non-secret config | Placeholder in `.env.example`; configured in server env for external Vercel origin. |
-| `APP_URL` | Injected host URL allowed by CORS | `server/src/app.ts` | Non-secret config | Configured in container env (`https://ais-dev-...run.app`). |
-| `VERCEL_URL` | Injected Vercel deployment hostname allowed by CORS | `server/src/app.ts` | Non-secret config | Automatically set by Vercel at runtime (`https://${VERCEL_URL}`). |
-| `DISABLE_HMR` | Disables Vite HMR & file watching in AI Studio | `vite.config.ts` | Non-secret config | Set by AI Studio environment. |
-| `GEMINI_API_KEY` | Google Gemini API key placeholder | `.env.example` only (not read in any `.ts`/`.tsx` file) | **Secret** | **Unused in codebase.** `@google/genai` is in `package.json`, `metadata.json` declares capability, but no AI API calls exist. |
+| `JWT_SECRET` | HMAC-SHA256 signing key for auth JWTs | `server/src/utils/jwt.ts` (`getJwtSecret`) | **Secret** (Server-only) | Placeholder in `.env.example`; should always be supplied in production secrets (falls back to runtime random bytes per process if unset). |
+| `PORT` | HTTP listening port | `server.ts` | Non-secret config | Defaults to `3000` in standard development and `node server.ts` runs. |
+| `NODE_ENV` | Runtime mode (`development` \| `production`) | `server.ts`, `config/db.ts`, `models/index.ts`, `models/Suggestion.ts` | Non-secret config | `development` locally; `production` in deployed builds. |
+| `CLIENT_URL` | Allowed CORS frontend origin | `server/src/app.ts` | Non-secret config | Placeholder in `.env.example`; configured via deployment environment variables. |
+| `APP_URL` | Deployed host URL allowed by CORS | `server/src/app.ts` | Non-secret config | Optional hosting-injected URL (`https://<configured-app-origin>`). |
+| `VERCEL_URL` | Hosting deployment hostname allowed by CORS | `server.ts`, `server/src/app.ts` | Non-secret config | Automatically set by Vercel at runtime (`https://${VERCEL_URL}`). |
+| `DISABLE_HMR` | Disables Vite HMR & file watching in managed dev containers | `vite.config.ts` | Non-secret config | Optional runtime environment flag. |
+| `GEMINI_API_KEY` | AI SDK API key for `/api/chat` | `server/src/services/aiChatService.ts` | **Secret** (Server-only) | Configured privately via server environment secrets; never exposed to client bundles. |
 
 - **Client-side (`VITE_*`) variables:** None (`import.meta.env` is not used in `src/`).
 
@@ -669,7 +669,7 @@ All endpoints are served under `/api/*` using JSON (`Content-Type: application/j
 
 ### 8.1 Postman Setup Procedure
 1. Create a Postman Environment (e.g., `SchemeSaathi - Local` or `SchemeSaathi - Prod`) with variables:
-   - `baseUrl`: `http://localhost:3000/api` (or `https://scheme-saathi-henna-chi.vercel.app/api`)
+   - `baseUrl`: `http://localhost:3000/api` (or `https://<your-deployed-domain>/api`)
    - `userToken`, `adminToken`, `schemeId`, `userId`, `suggestionId`
 2. In Login requests, add a **Post-response Test Script** to capture tokens automatically:
    ```javascript
@@ -682,13 +682,12 @@ All endpoints are served under `/api/*` using JSON (`Content-Type: application/j
 ### 8.2 Postman Test Cases Matrix
 
 > **Verification Distinction:**
-> - **Executed Automated Suite (`npm test`):** `38/38` subtests passed on `2026-11-28` against the Express app using the in-memory datastore (`server/tests/authAndAdminUsers.test.ts`, `eligibilityEngine.test.ts`, `features.test.ts`, `rateLimitKey.test.ts`).
-> - **Executed Live HTTP Check:** `GET https://scheme-saathi-henna-chi.vercel.app/api/health` returned `200` (`storageMode: "mongodb"`, `schemeCount: 60`) on `2026-11-28`; `GET http://localhost:3000/api/health` returned `503` at that moment in the sandbox.
+> - **Automated Suite (`npm test`):** Validates Express routes, eligibility engine, chat validation, security rules, and mirror parity via `node:test`.
 > - **Expected (Not Executed in Postman GUI):** All table rows below define reproducible Postman test expectations derived from the route code.
 
 | Test ID | Endpoint & Method | Scenario | Headers | Sample JSON Input | Expected Status & Response | Expected DB Change |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **TC-01** | `GET {{baseUrl}}/health` | Positive: Verify DB connectivity | None | None | `200` `{"storageMode":"mongodb","schemeCount":60,...}` | None (Read-only) |
+| **TC-01** | `GET {{baseUrl}}/health` | Positive: Verify DB connectivity | None | None | `200` `{"storageMode":"mongodb",...}` | None (Read-only) |
 | **TC-02** | `POST {{baseUrl}}/auth/register` | Positive: Register new user | `Content-Type: application/json` | `{"name":"Meera Nair","email":"meera@example.com","password":"Password@123","preferredLanguage":"en"}` | `201` `{token, user:{role:"user",...}}` | Inserts 1 doc in `users`, upserts 1 doc in `profiles` |
 | **TC-03** | `POST {{baseUrl}}/auth/register` | Negative: Duplicate email | `Content-Type: application/json` | Same email as TC-02 | `400` `{"message":"An account with this email already exists."}` | None |
 | **TC-04** | `POST {{baseUrl}}/auth/register` | Negative: Short password / missing name | `Content-Type: application/json` | `{"name":"A","email":"bad","password":"123"}` | `400` Validation error message | None |
@@ -774,14 +773,14 @@ Connect via MongoDB Shell (`mongosh "<your-atlas-connection-string>"`) or **Mong
   - `SchemeModel.findById` / `UserModel.findOne` check `mongoose.isValidObjectId` before querying `_id`.
   - Search queries escape regex metacharacters (`escapeRegex`) to prevent ReDoS/regex injection.
   - `suggestionValidation.ts` strips control characters and `<`/`>` tags, enforces `http:`/`https:` URLs, validates field lengths, and checks honeypot fields (`honeypot`, `website`).
-- **HTTP & Network Protections:** `helmet()` sets security headers; `cors()` validates origins against `CLIENT_URL`, `APP_URL`, `VERCEL_URL`, `localhost`, and AI Studio host patterns (`credentials: true`); `express-rate-limit` throttles `/api/auth` (`100/15m`) and `/api/suggestions` (`5/1h`) using a proxy-safe `rateLimitKeyGenerator` with `app.set('trust proxy', 1)`.
+- **HTTP & Network Protections:** `helmet()` sets security headers; `cors()` validates origins against configured environment variables (`CLIENT_URL`, `APP_URL`, `VERCEL_URL`, `localhost`) with `credentials: true`; `express-rate-limit` throttles `/api/auth` (`100/15m`) and `/api/suggestions` (`5/1h`) using a proxy-safe `rateLimitKeyGenerator` with `app.set('trust proxy', 1)`.
 
 ### 10.2 Potential Security Vulnerabilities & Gaps (Unmitigated in Current Code)
 1. **In-Memory Fallback `JWT_SECRET`:** If `JWT_SECRET` is omitted in production/serverless, `getJwtSecret()` generates a random secret per instance, invalidating tokens across serverless cold starts or multiple instances.
 2. **`localStorage` Token Storage:** JWTs are persisted in `localStorage` (`schemesaathi_token`), which is accessible to JavaScript in the event of an XSS vulnerability (compared to `HttpOnly; Secure; SameSite` cookies).
 3. **Unvalidated `Object` Injection in Other Routes:** Unlike `/api/auth/*`, routes such as `PUT /api/profile` (`state`, `occupation`), `POST /api/admin/schemes` (`category`, `level`, `translations`), and `POST /api/applications/click` (`schemeId`) do not apply a global `express-mongo-sanitize` middleware or `zod` schema validator—relying instead on Mongoose casting and per-field checks.
 4. **`UserModel.findOne` / `findById` Return `passwordHash` Internally:** While routes construct explicit safe DTOs (`{ id, name, email, role, preferredLanguage }`), `UserModel.findOne`/`findById` do not strip `passwordHash` at the model layer.
-5. **Permissive Wildcard Subdomain CORS Regex:** Any `https://ais-(dev|pre)-*.run.app` origin is allowed by regex in `server/src/app.ts`.
+5. **Broad Subdomain CORS Patterns:** Production deployments should restrict allowed CORS origins strictly to verified explicit production domains.
 
 ---
 
@@ -824,7 +823,7 @@ sequenceDiagram
     API->>Cache: getCachedActiveSchemesWithRules()
     alt Cache Miss or Expired (>5s)
         Cache->>DB: SchemeMongoModel.find(active) & CriteriaMongoModel.find({ schemeId: { $in } })
-        DB-->>Cache: 60 Schemes + 60 Criteria documents
+        DB-->>Cache: Active Schemes + Criteria documents
     end
     Cache-->>API: SchemesWithRules[]
     API->>Cache: matchSchemes(profile, schemesWithRules)
@@ -845,8 +844,7 @@ sequenceDiagram
 - **Regex Search vs. Text Index:** `schemes` defines `{ title: 'text', shortDescription: 'text' }`, yet `buildMongoSchemeFilter` executes multi-field `$regex` scans instead of `$text`, which cannot use standard B-Tree indexes efficiently at large scale.
 - **Unpaginated Admin Endpoints:** `GET /api/admin/schemes` and `GET /api/admin/users` return all documents in a single response without pagination.
 - **In-Memory Cache Limitation in Serverless:** `schemeCache.ts` caches per serverless container instance (5s TTL); an admin update invalidates only the instance handling that `PUT`/`DELETE`, meaning other warm Vercel instances can serve up to 5 seconds of stale data.
-- **Documentation & Dependency Drift:** `README.md` still describes older counts (`22`/`12` schemes) vs. the actual `60` schemes in `server/src/seed/schemes.json` & `src/data/schemes.ts`, and `@google/genai` is installed in `package.json` without being used.
-- **Test Scope Limitation:** `npm test` tests only the Express app + in-memory `Map` datastore; there is no automated integration test suite executing directly against a live MongoDB instance.
+- **Live MongoDB Test Coverage:** `npm test` exercises Express routes and logic with in-memory/mocked datastores; adding an automated MongoDB Memory Server suite to CI would validate live Atlas query plans continuously.
 
 ### 12.2 Recommended Future Improvements
 1. **Schema & Integrity:** Migrate `userId`/`schemeId` fields to `Schema.Types.ObjectId` with `ref`, wrap multi-collection operations in MongoDB replica-set transactions, and cascade scheme deletions to `savedschemes` and `applications`.
@@ -889,9 +887,8 @@ sequenceDiagram
 
 The following details reside outside the accessible source files (or in external hosting dashboards / runtime secrets) and **could not be verified automatically** from this environment:
 
-1. **Exact Live MongoDB Atlas Cluster, Region, Tier, and Database Name:** `MONGODB_URI` is injected as a hidden runtime secret in Vercel/AI Studio; therefore, the exact Atlas cluster hostname, cloud provider/region, M0/dedicated tier, and database name appended to the URI (whether `test` or a custom name) must be verified manually in MongoDB Atlas / Vercel Project Settings.
-2. **Actual Live Document Counts Beyond `schemes`:** `GET https://scheme-saathi-henna-chi.vercel.app/api/health` verified `schemeCount: 60` (`verifiedCount: 0`, `storageMode: "mongodb"`) on `2026-11-28`, but live row counts for `users`, `profiles`, `eligibilitycriterias`, `savedschemes`, `applications`, and `suggestions` in MongoDB Atlas were not queried directly (an admin check or Atlas Data Explorer inspection is needed for current user-generated counts).
-3. **MongoDB Atlas Network Access & Database User Permissions:** IP allowlist entries (e.g., `0.0.0.0/0` for Vercel serverless) and Atlas database user role (`readWriteAnyDatabase` vs. scoped `readWrite`) reside in the Atlas dashboard and cannot be read from code.
-4. **Production `JWT_SECRET` & `CLIENT_URL` Values in Vercel:** Whether `JWT_SECRET` is explicitly configured in Vercel Environment Variables (versus falling back to runtime-generated secrets) cannot be verified from the repository alone.
-5. **Local Sandbox Connectivity State at Report Generation Time:** While Vercel's `/api/health` returned `200` (`storageMode: "mongodb"`), `http://localhost:3000/api/health` inside the AI Studio dev container returned `503 ("Unable to connect to database right now. Please try again shortly.")` on `2026-11-28` due to transient sandbox-to-Atlas connectivity/configuration.
-6. **Postman GUI Execution Results:** Postman test cases in Section 8 were derived from verified route implementations and validated partially via `npm test` (`38/38` in-memory tests) and `curl`, rather than executed inside the Postman desktop application.
+1. **Exact Live MongoDB Atlas Cluster, Region, Tier, and Database Name:** `MONGODB_URI` is injected privately as a runtime environment secret; therefore, the exact Atlas cluster hostname, cloud provider/region, cluster tier, and database name must be checked directly in your MongoDB Atlas or hosting dashboard.
+2. **Actual Live Document Counts:** Live collection counts (`users`, `profiles`, `schemes`, `eligibilitycriterias`, `savedschemes`, `applications`, `suggestions`) reside in your active MongoDB Atlas cluster and should be inspected privately via MongoDB Compass or Atlas Data Explorer.
+3. **MongoDB Atlas Network Access & Database User Permissions:** IP allowlist entries and database user roles reside in the Atlas security settings and are excluded from version-controlled source files.
+4. **Production `JWT_SECRET`, `GEMINI_API_KEY`, & `CLIENT_URL` Values:** Production environment values must be verified directly in your hosting provider's private environment variable settings.
+5. **Postman GUI Execution Results:** Postman test cases in Section 8 are derived from the implemented routes and validated through automated tests (`npm test`) rather than manual Postman GUI screenshots.

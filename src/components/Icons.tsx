@@ -263,3 +263,20 @@ export const SendIcon: React.FC<IconProps> = ({ size = 17, className = '' }) => 
   </svg>
 );
 
+export const GlobeIcon: React.FC<IconProps> = ({ size = 16, className = '' }) => (
+  <svg {...baseProps(size, className)}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M3.6 9h16.8" />
+    <path d="M3.6 15h16.8" />
+    <path d="M12 3a13.5 13.5 0 0 0 0 18" />
+    <path d="M12 3a13.5 13.5 0 0 1 0 18" />
+  </svg>
+);
+
+export const ChevronDownIcon: React.FC<IconProps> = ({ size = 15, className = '' }) => (
+  <svg {...baseProps(size, className)}>
+    <path d="M6 9l6 6 6-6" />
+  </svg>
+);
+
+

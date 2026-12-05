@@ -400,5 +400,9 @@
     "retry": "Retry",
     "errorFallback": "Could not reach the AI assistant right now. Please try again.",
     "disclaimer": "AI guidance based on our catalog · Always verify final rules on official government portals."
+  },
+  "languageSelector": {
+    "triggerLabel": "Select application language",
+    "menuHeading": "Choose display language"
   }
 }
