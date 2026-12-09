@@ -233,3 +233,20 @@ export function normalizeMatchedSlugs(
   }
   return result;
 }
+
+const GEMINI_ENV_KEYS = ['GEMINI_API_KEY', 'GOOGLE_API_KEY'] as const;
+const PLACEHOLDER_API_KEYS = new Set(['MY_GEMINI_API_KEY', 'YOUR_GEMINI_API_KEY', 'REPLACE_ME']);
+
+export function resolveGeminiApiKey(
+  env: Record<string, string | undefined> = process.env
+): string {
+  for (const key of GEMINI_ENV_KEYS) {
+    const raw = env[key];
+    if (typeof raw !== 'string') continue;
+    const cleaned = raw.trim().replace(/^(['"])(.*)\1$/, '$2').trim();
+    if (!cleaned || PLACEHOLDER_API_KEYS.has(cleaned.toUpperCase())) continue;
+    return cleaned;
+  }
+  return '';
+}
+

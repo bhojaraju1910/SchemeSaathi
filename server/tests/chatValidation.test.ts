@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   buildCompactSchemeContext,
   normalizeMatchedSlugs,
+  resolveGeminiApiKey,
   sanitizeChatText,
   validateChatPayload,
   type CompactSchemeItem,
@@ -124,3 +125,12 @@ test('validateChatPayload and buildCompactSchemeContext support Telugu (te) and 
   });
   assert.ok(ctx.detailedContext.indexOf('ap-001') < ctx.detailedContext.indexOf('cen-002'));
 });
+
+test('resolveGeminiApiKey strips surrounding quotes and ignores placeholder keys', () => {
+  assert.equal(resolveGeminiApiKey({ GEMINI_API_KEY: '  "test-key-123"  ' }), 'test-key-123');
+  assert.equal(resolveGeminiApiKey({ GEMINI_API_KEY: "'test-key-456'" }), 'test-key-456');
+  assert.equal(resolveGeminiApiKey({ GEMINI_API_KEY: 'MY_GEMINI_API_KEY' }), '');
+  assert.equal(resolveGeminiApiKey({ GEMINI_API_KEY: '   ', GOOGLE_API_KEY: 'fallback-key' }), 'fallback-key');
+  assert.equal(resolveGeminiApiKey({}), '');
+});
+

@@ -3,6 +3,7 @@ import type { IScheme } from '../models/index.ts';
 import {
   buildCompactSchemeContext,
   normalizeMatchedSlugs,
+  resolveGeminiApiKey,
   type ChatHistoryTurn,
   type ChatProfileContext,
   type CompactSchemeItem,
@@ -33,7 +34,7 @@ export class AiServiceError extends Error {
 }
 
 function getGeminiClient(): GoogleGenAI {
-  const apiKey = (process.env.GEMINI_API_KEY || '').trim();
+  const apiKey = resolveGeminiApiKey();
   if (!apiKey) {
     throw new AiServiceError(
       'AI assistant is not configured yet (missing GEMINI_API_KEY on server).',
